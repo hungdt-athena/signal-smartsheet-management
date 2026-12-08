@@ -5,7 +5,7 @@ import type { Bucket } from '@/lib/buckets'
 import { loadGenreTargets } from '@/lib/genre-config-db'
 import { loadPushWindowConfig } from '@/lib/push-window-db'
 import { pushWindowFor } from '@/lib/push-window'
-import { pushSourceFilter } from '@/lib/push-sources'
+import { pushSourceFilter, pushJunkGenreFilter } from '@/lib/push-sources'
 import { withPushLock } from '@/lib/push-lock'
 
 export const dynamic = 'force-dynamic'
@@ -111,6 +111,7 @@ export async function POST(req: NextRequest) {
                 OR (w.rel IS NULL AND gi.created_date BETWEEN (w.today - (${windowDays} || ' days')::interval) AND w.today)
               )
           AND ${pushSourceFilter()}
+          AND ${pushJunkGenreFilter()}
           AND gi.app_link IS NOT NULL
           AND gi.is_active = TRUE
           AND EXISTS (
@@ -143,6 +144,7 @@ export async function POST(req: NextRequest) {
                 OR (w.rel IS NULL AND gi.created_date BETWEEN (w.today - (${windowDays} || ' days')::interval) AND w.today)
               )
           AND ${pushSourceFilter()}
+          AND ${pushJunkGenreFilter()}
           AND gi.app_link IS NOT NULL
           AND gi.is_active = TRUE
           AND EXISTS (

@@ -75,6 +75,12 @@ describe('the preview shares the cron\'s push eligibility', () => {
     }
   })
 
+  it('applies the junk-genre filter in all three places', () => {
+    for (const src of [CRON, PREVIEW, SPLIT]) {
+      expect(src).toContain('pushJunkGenreFilter')
+    }
+  })
+
   it('admits only live rows with a link', () => {
     for (const clause of ['gi.app_link IS NOT NULL', 'gi.is_active = TRUE']) {
       expect(CRON).toContain(clause)

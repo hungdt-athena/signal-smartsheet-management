@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/auth-guard'
 import { sql } from '@/lib/db'
-import { pushSourceFilter } from '@/lib/push-sources'
+import { pushSourceFilter, pushJunkGenreFilter } from '@/lib/push-sources'
 import { BUCKETS } from '@/lib/buckets'
 import { withPushLock } from '@/lib/push-lock'
 
@@ -105,6 +105,7 @@ async function computeEligible(
                >= (CURRENT_DATE - (${maxReleaseAgeDays} || ' days')::interval)
         )
         AND ${pushSourceFilter()}
+        AND ${pushJunkGenreFilter()}
         AND gi.app_link IS NOT NULL
         AND gi.is_active = true
     )
