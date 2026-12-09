@@ -93,6 +93,13 @@ describe('the preview shares the cron\'s push eligibility', () => {
     expect(SOURCES).toContain("'appranking-scraper'")
   })
 
+  it('lists the Discord bot-spy importer', () => {
+    // ngd-cloud discord-daily.js writes game_info.type = 'discord-spy'. Leaving it out of the
+    // list means the games the bots flag daily never reach an evaluator (same failure as
+    // appranking-scraper in September).
+    expect(SOURCES).toContain("'discord-spy'")
+  })
+
   it('skips games already in game_evaluations in ANY genre', () => {
     // Both dedupe, so both count "new", not "eligible". And the dedupe is on the
     // game, not on (game, genre): one game gets one row. See push-evaluations.

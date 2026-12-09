@@ -20,6 +20,10 @@ export const PUSH_SOURCE_TYPES = [
   'apkcombo-scraper',
   'appagg-scraper',
   'appranking-scraper',
+  // NGD's Discord bot-spy importer (ngd-cloud discord-daily.js): games the bots flag that the
+  // other scrapers missed. Added 2026-12-09; the importer stamps created_date = import day, but
+  // the release-date window above still decides which of them are new enough to push.
+  'discord-spy',
 ] as const
 
 const PATTERNS = PUSH_SOURCE_TYPES.map((t) => `%${t}%`)
