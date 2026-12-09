@@ -1040,6 +1040,13 @@ input:checked + .slider:before {
   margin-bottom: 0;
 }
 .filter-spacer { flex: 1; min-width: 8px; }
+/* Filter bars shrink and wrap with the window instead of pushing one control to its own row. */
+.filter-row .search-wrap { flex: 1 1 180px; min-width: 150px; max-width: 340px; width: auto !important; }
+.filter-row .ssel { flex: 1 1 150px; min-width: 130px; max-width: 230px; width: auto !important; }
+.filter-check { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: var(--fs-13); font-weight: 500; color: var(--text); cursor: pointer; white-space: nowrap; user-select: none; }
+.filter-check.on { border-color: var(--accent); background: var(--accent-weak); color: var(--accent-strong); }
+.filter-check input { margin: 0; accent-color: var(--accent); }
+.filter-check.dis { opacity: .45; pointer-events: none; }
 .filter-count { font-size: 13px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Sliding active segment indicator wrapper */
@@ -3280,7 +3287,10 @@ a.store-ico:hover { border-color: var(--accent-border); background: var(--accent
 .slg-meta { display: flex; min-width: 0; font-size: var(--fs-12); color: var(--muted); margin-top: 2px; white-space: nowrap; }
 .slg-pub { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .slg-date { flex-shrink: 0; margin-right: 4px; }
-.slg-chips { display: flex; gap: 4px; margin-top: 3px; }
+.slg-chips { display: flex; gap: 4px; margin-top: 3px; flex-wrap: wrap; min-width: 0; }
+/* Category group: pinned to the top right of the game cell (Short List and Evaluate). */
+.slg-corner, .game-cell-corner { position: absolute; top: 0; right: 0; }
+.slg-corner { right: 22px; }
 .slg-chips .badge { padding: 1px 6px; }
 
 /* ===== Batch picker (components/ui/BatchPicker.tsx): year → month → batch ===== */
@@ -3313,7 +3323,7 @@ a.store-ico:hover { border-color: var(--accent-border); background: var(--accent
 .bp-cur { font-style: normal; font-size: var(--fs-11); font-weight: 700; color: var(--good); background: var(--good-weak); padding: 0 6px; border-radius: 4px; }
 
 /* ===== Game cell (components/ui/GameCell.tsx) ===== */
-.game-cell { display: flex; align-items: flex-start; gap: 12px; }
+.game-cell { display: flex; align-items: flex-start; gap: 12px; position: relative; }
 .game-cell-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .game-cell-title { display: flex; align-items: center; min-width: 0; font-size: var(--fs-13); line-height: 1.3; }
 .game-cell-meta { font-size: var(--fs-12); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 320px; }
@@ -3321,3 +3331,5 @@ a.store-ico:hover { border-color: var(--accent-border); background: var(--accent
 .game-cell-genres { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
 /* Genre: context, not a status. Small and quiet so publisher and date read first. */
 .genre-tag { font-size: var(--fs-11); line-height: 16px; padding: 0 6px; border-radius: 4px; color: var(--faint); border: 1px solid var(--border); white-space: nowrap; }
+.game-cell:has(.game-cell-corner) .game-cell-text { padding-right: 78px; }
+.slg:has(.slg-corner) .slg-text { padding-right: 78px; }

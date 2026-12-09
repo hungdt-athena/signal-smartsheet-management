@@ -646,6 +646,7 @@ function ShortListEvalTab() {
     const t = setTimeout(() => setSlDebounced(slSearch), SEARCH_DEBOUNCE_MS)
     return () => clearTimeout(t)
   }, [slSearch])
+  const [topPub, setTopPub] = useState(false)
   const slSearching = slDebounced.trim().length >= SEARCH_MIN_CHARS
   const slQuery = slSearching ? slDebounced.trim() : ''
   // The batch labels the pick covers, or null for all batches.
@@ -757,6 +758,7 @@ function ShortListEvalTab() {
     setLoading(true)
     try {
       const params = slQuery ? new URLSearchParams({ category: 'all', q: slQuery }) : scopeParams()
+      if (topPub && !slQuery) params.set('top_pub', '1')
       params.set('limit', slQuery ? String(SEARCH_PAGE_SIZE) : '500')
       params.set('sort', sortAsc ? 'asc' : 'desc')
       // Dropdowns come from /facets now; this request only pays for its own rows.
@@ -794,7 +796,7 @@ function ShortListEvalTab() {
       if (seq === fetchSeqRef.current) setLoadFailed(true)
     }
     if (seq === fetchSeqRef.current) setLoading(false)
-  }, [scopeParams, batchPick.batch, batchPick.month, sortAsc, df.autoMonth, slQuery])
+  }, [scopeParams, batchPick.batch, batchPick.month, sortAsc, df.autoMonth, slQuery, topPub])
 
   useEffect(() => {
     if (df.suppressFacetsRef.current) { df.suppressFacetsRef.current = false; return }
@@ -928,8 +930,8 @@ function ShortListEvalTab() {
   // Clear filters resets the narrowing filters. The category group is the scope and the
   // date range is component state (see above), so neither is touched.
   const filtersOn = (view === 'monthly' ? !!batchParam : batchParam !== '' && filterBatch !== defaultBatch)
-    || !!filterEvaluator || !!finalParam
-  const clearFilters = () => setUrl({ batch: null, ev: null, final: null })
+    || !!filterEvaluator || !!finalParam || topPub
+  const clearFilters = () => { setTopPub(false); setUrl({ batch: null, ev: null, final: null }) }
 
   // ---- Stat cards: the filter on final conclusion (Short List) or on batch (Monthly) ----
   const statCards = (() => {
@@ -1085,7 +1087,8 @@ function ShortListEvalTab() {
           />
         )}
 
-        <SearchInput value={slSearch} onChange={setSlSearch} placeholder="Search title or game id (all groups)" width={260} />
+        <SearchInput value={slSearch} onChange={setSlSearch} placeholder="Search title or game id (all groups)" />
+        <TopPubCheck checked={topPub} onChange={setTopPub} disabled={slSearching} />
 
         <FilterSpacer />
         <ClearFilters visible={filtersOn} onClear={clearFilters} />
@@ -1152,17 +1155,19 @@ function ShortListEvalTab() {
                   <td>
                     <div className="slg">
                       <GameIcon src={item.icon_url} hideMark size={40} />
-                      <div className="slg-text">
+                      {(view === 'monthly' || slSearching) && (
+                      <span className="badge neutral slg-corner">{bucketLabel(item.category_group)}</span>
+                    )}
+                    <div className="slg-text">
                         <div className="slg-title">
                           <span className="cell-name" title={item.title}>{item.title}</span>
                           <CopyBtn text={item.title} />
                         </div>
-                        {(item.batch || item.initial_evaluator || view === 'monthly' || hasPublisherBadges(item)) && (
+                        {(item.batch || item.initial_evaluator || hasPublisherBadges(item)) && (
                           <div className="slg-chips">
                             {item.batch && <span className="badge info">{item.batch}</span>}
                             {item.initial_evaluator && <span className="badge neutral">{item.initial_evaluator}</span>}
-                            {(view === 'monthly' || slSearching) && <span className="badge neutral">{bucketLabel(item.category_group)}</span>}
-                            <PublisherBadges data={item} />
+                                                        <PublisherBadges data={item} />
                           </div>
                         )}
                         {(item.publisher_name || item.release_date) && (
@@ -1277,6 +1282,17 @@ function conclusionBadge(c: string | null) {
 //
 // Now only the two rows whose `isActive` actually flipped re-render. `onOpen` is
 // kept stable by the parent (see openDetail) so this holds.
+/** "Top publishers" tick box: only games of a top/potential publisher or a T1-T3 developer. */
+function TopPubCheck({ checked, onChange, disabled }: { checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+  return (
+    <label className={'filter-check' + (checked ? ' on' : '') + (disabled ? ' dis' : '')}
+      title="Only games of a top / potential publisher, or a T1-T3 developer">
+      <input type="checkbox" checked={checked} disabled={disabled} onChange={e => onChange(e.target.checked)} />
+      Top publishers
+    </label>
+  )
+}
+
 const EvalRow = memo(function EvalRow({ ev, idx, isActive, activeRowRef, onOpen, term, showGroup }: {
   ev: Evaluation
   idx: number
@@ -1289,7 +1305,6 @@ const EvalRow = memo(function EvalRow({ ev, idx, isActive, activeRowRef, onOpen,
   /** A search spans every category group, so each result says which one it is in. */
   showGroup: boolean
 }) {
-  const genres = [ev.genre_1, ev.genre_2].filter(Boolean) as string[]
   // The store id is not a column. When a search matched on it rather than on the title,
   // show it -- otherwise the row appears with no visible reason for being in the results.
   const idMatched = term !== '' && ev.game_id.toLowerCase().includes(term.toLowerCase())
@@ -1304,11 +1319,11 @@ const EvalRow = memo(function EvalRow({ ev, idx, isActive, activeRowRef, onOpen,
         </td>
         <td>
           <GameCell icon={ev.icon_url} os={ev.os} hideMark title={<Highlight text={ev.title} term={term} />}
-            publisher={ev.publisher_name} releaseDate={ev.release_date} genres={genres}
-            extra={showGroup || idMatched || hasPublisherBadges(ev) ? (
+            publisher={ev.publisher_name} releaseDate={ev.release_date}
+            corner={showGroup && ev.category_group ? <span className="badge neutral">{bucketLabel(ev.category_group)}</span> : undefined}
+            extra={idMatched || hasPublisherBadges(ev) ? (
               <>
                 <PublisherBadges data={ev} />
-                {showGroup && ev.category_group && <span className="badge neutral group-tag">{bucketLabel(ev.category_group)}</span>}
                 {idMatched && (
                   <span style={{ fontSize: 'var(--fs-11)', color: 'var(--faint)', fontFamily: 'var(--num)' }}>
                     <Highlight text={ev.game_id} term={term} />
@@ -1320,9 +1335,6 @@ const EvalRow = memo(function EvalRow({ ev, idx, isActive, activeRowRef, onOpen,
         <td><StoresCell stores={storesOf(ev)} asLinks /></td>
         <td style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', color: ev.initial_evaluator ? 'var(--text)' : 'var(--faint)' }}>
           {ev.initial_evaluator || '—'}
-        </td>
-        <td style={{ fontSize: 13, whiteSpace: 'nowrap', color: ev.final_evaluator ? 'var(--text)' : 'var(--faint)' }}>
-          {ev.final_evaluator || '—'}
         </td>
         <td className="num" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
           {fmtDateVN(ev.assigned_date)}
@@ -1444,6 +1456,7 @@ function EvaluationsPageInner() {
   // those keystrokes would re-issue the month query it is not even searching.
   const activeQuery = searching ? searchTerm : ''
   const [totalCapped, setTotalCapped] = useState(false)
+  const [topPub, setTopPub] = useState(false)
   const [tableExpanded, setTableExpanded] = useState(false)
   const [showQuickStats, setShowQuickStats] = useState(false)
   const [detailGameId, setDetailGameId] = useState<string | null>(null)
@@ -1521,6 +1534,7 @@ function EvaluationsPageInner() {
       } else {
         if (filterConclusion) params.set('conclusion', filterConclusion)
         if (filterStatus) params.set('status', filterStatus)
+        if (topPub) params.set('top_pub', '1')
         // Pending is always shown all-time on the assigned basis: a game awaiting
         // evaluation may have been assigned in any earlier month, so the date picker
         // must not narrow it. (Picker is hidden in this mode — see below.)
@@ -1569,7 +1583,7 @@ function EvaluationsPageInner() {
     setLoading(false)
     setLoadingMore(false)
   }, [category, filterEvaluator, filterConclusion, filterStatus, evalDateParams, df.autoMonth, sortAsc,
-    activeQuery])
+    activeQuery, topPub])
 
   useEffect(() => {
     if (df.suppressFetchRef.current) {
@@ -1641,8 +1655,9 @@ function EvaluationsPageInner() {
 
   // Clear filters resets the narrowing filters and the search, in one URL change. The
   // category group is the scope and the date range is component state, so neither is touched.
-  const filtersOn = !!filterStatus || !!filterEvaluator || !!filterConclusion || !!search
+  const filtersOn = !!filterStatus || !!filterEvaluator || !!filterConclusion || !!search || topPub
   const clearFilters = () => {
+    setTopPub(false)
     wroteQRef.current = ''
     setSearch('')
     setUrl({ status: null, ev: null, concl: null, q: null })
@@ -1700,6 +1715,8 @@ function EvaluationsPageInner() {
           )}
 
           <SearchInput value={search} onChange={setSearch} placeholder="Search games (all groups)" />
+
+          <TopPubCheck checked={topPub} onChange={setTopPub} disabled={searching} />
 
           {/* A search overrides these, so they stop taking clicks while one is live --
               greyed out rather than hidden, so it is obvious they are coming back. */}
@@ -1775,8 +1792,7 @@ function EvaluationsPageInner() {
                 <th>Game</th>
                 <th style={{ width: 80 }}>Stores</th>
                 <th>Initial</th>
-                <th>Final</th>
-                <th>Assigned</th>
+                    <th>Assigned</th>
                 <th>Note</th>
                 <th>Conclusion</th>
                 <th>Tagging</th>
@@ -1786,10 +1802,10 @@ function EvaluationsPageInner() {
             </thead>
             <tbody>
               {loadFailed && !loading && (
-                <tr><td colSpan={11}><ErrorState onRetry={() => fetchPage(1, false)}>Could not load the games.</ErrorState></td></tr>
+                <tr><td colSpan={10}><ErrorState onRetry={() => fetchPage(1, false)}>Could not load the games.</ErrorState></td></tr>
               )}
               {!loadFailed && filtered.length === 0 && !loading && (
-                <tr><td colSpan={11}>
+                <tr><td colSpan={10}>
                   <EmptyState action={filtersOn ? { label: 'Clear filters', onClick: clearFilters } : undefined}>
                     {search ? 'No games match your search.' : filtersOn ? 'No games match these filters.' : 'No games assigned in this period.'}
                   </EmptyState>

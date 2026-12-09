@@ -8,7 +8,7 @@ import { GameIcon } from './GameIcon'
 import { fmtDateVN } from '@/lib/format-date'
 
 export function GameCell({
-  icon, os, hideMark, title, titleAfter, publisher, releaseDate, genres, extra, size = 40, minWidth = 220,
+  icon, os, hideMark, title, titleAfter, publisher, releaseDate, genres, extra, corner, size = 40, minWidth = 220,
 }: {
   icon: string | null | undefined
   os?: string | null
@@ -20,6 +20,8 @@ export function GameCell({
   releaseDate?: string | null
   genres?: (string | null | undefined)[]
   extra?: ReactNode
+  /** Pinned to the top right of the cell (the category group while searching). */
+  corner?: ReactNode
   size?: number
   minWidth?: number
 }) {
@@ -27,6 +29,7 @@ export function GameCell({
   const meta = [publisher || null, releaseDate ? `Released ${fmtDateVN(releaseDate)}` : null].filter(Boolean) as string[]
   return (
     <div className="game-cell" style={{ minWidth }}>
+      {corner && <span className="game-cell-corner">{corner}</span>}
       <GameIcon src={icon} os={os} hideMark={hideMark} size={size} />
       <div className="game-cell-text">
         <div className="game-cell-title">
