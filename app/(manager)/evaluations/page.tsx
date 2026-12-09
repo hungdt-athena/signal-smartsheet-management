@@ -1014,6 +1014,7 @@ function ShortListEvalTab() {
 
       <div className="sl-stats">{statCards}</div>
 
+      <div className="filter-stack">
       <FilterBar className="ev-filters">
         <Seg ariaLabel="Category group" value={filterCategory} onChange={setFilterCategory} options={categoryChoices} />
 
@@ -1043,6 +1044,10 @@ function ShortListEvalTab() {
         <DateFilter value={df.value}
           onChange={v => { df.setAutoMonth(false); df.setValue(v) }} />
 
+        <SearchInput value={slSearch} onChange={setSlSearch} placeholder="Search title or game id (all groups)" />
+      </FilterBar>
+
+      <FilterBar className="ev-filters">
         {isManager && (
           <StyledSelect
             value={filterEvaluator}
@@ -1087,7 +1092,6 @@ function ShortListEvalTab() {
           />
         )}
 
-        <SearchInput value={slSearch} onChange={setSlSearch} placeholder="Search title or game id (all groups)" />
         <TopPubCheck checked={topPub} onChange={setTopPub} disabled={slSearching} />
 
         <FilterSpacer />
@@ -1105,6 +1109,7 @@ function ShortListEvalTab() {
           ? <button type="button" className="btn btn-sm" onClick={exitSelectMode}>Cancel</button>
           : <button type="button" className="btn btn-sm" onClick={() => setSelectMode(true)}>Select</button>)}
       </FilterBar>
+      </div>
 
       <div className="card ev-table-card">
         <div className="tbl-wrap ev-table-scroll">
@@ -1693,6 +1698,7 @@ function EvaluationsPageInner() {
       />
 
       {!tableExpanded && (
+        <div className="filter-stack">
         <FilterBar className="ev-filters">
           <Seg ariaLabel="Category group" value={category} onChange={setBucket} options={BUCKET_OPTIONS} />
 
@@ -1715,8 +1721,9 @@ function EvaluationsPageInner() {
           )}
 
           <SearchInput value={search} onChange={setSearch} placeholder="Search games (all groups)" />
+        </FilterBar>
 
-          <TopPubCheck checked={topPub} onChange={setTopPub} disabled={searching} />
+        <FilterBar className="ev-filters">
 
           {/* A search overrides these, so they stop taking clicks while one is live --
               greyed out rather than hidden, so it is obvious they are coming back. */}
@@ -1751,6 +1758,8 @@ function EvaluationsPageInner() {
             options={[{ value: '', label: 'All conclusions' }, ...conclusionOptions.map(c => ({ value: c, label: prettyConclusion(c) }))]}
           />
 
+          <TopPubCheck checked={topPub} onChange={setTopPub} disabled={searching} />
+
           <FilterSpacer />
           <ClearFilters visible={filtersOn} onClear={clearFilters} />
           {count}
@@ -1767,6 +1776,7 @@ function EvaluationsPageInner() {
             {sortAsc ? 'Oldest first' : 'Newest first'}
           </button>
         </FilterBar>
+        </div>
       )}
 
       {/* Table */}

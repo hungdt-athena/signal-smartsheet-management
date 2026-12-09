@@ -1040,6 +1040,9 @@ input:checked + .slider:before {
   margin-bottom: 0;
 }
 .filter-spacer { flex: 1; min-width: 8px; }
+/* Two rows by purpose: scope on top (group, date/batch, search), narrowing below. */
+.filter-stack { display: flex; flex-direction: column; gap: 8px; }
+.filter-stack > .filter-row { margin: 0; }
 /* Filter bars shrink and wrap with the window instead of pushing one control to its own row. */
 .filter-row .search-wrap { flex: 1 1 180px; min-width: 150px; max-width: 340px; width: auto !important; }
 .filter-row .ssel { flex: 1 1 150px; min-width: 130px; max-width: 230px; width: auto !important; }
