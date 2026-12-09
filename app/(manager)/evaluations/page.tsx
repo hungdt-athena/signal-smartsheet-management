@@ -40,6 +40,7 @@ import { useUrlState, useSetUrlParams } from '@/lib/use-url-state'
 import { Seg } from '@/components/ui/Seg'
 import { FilterBar, FilterSpacer, ClearFilters, FilterCount } from '@/components/ui/FilterBar'
 import { SearchInput } from '@/components/ui/SearchInput'
+import PublisherBadges, { hasPublisherBadges } from '@/components/PublisherBadges'
 import { GameCell } from '@/components/ui/GameCell'
 import { GameIcon } from '@/components/ui/GameIcon'
 import { StoresCell } from '@/components/ui/StoreIcons'
@@ -67,6 +68,8 @@ interface Evaluation {
   icon_url: string | null
   release_date: string | null
   publisher_name: string | null
+  publisher_flag?: 'Top Publisher' | 'Potential Top Publisher' | null
+  dev_tier?: number | null
   tags: GameTrendTag[] | null
   /** The row's stores, iOS first: 2 for a linked pair, 1 otherwise. */
   stores?: PairStore[]
@@ -149,6 +152,8 @@ interface ShortListItem {
   batch: string | null
   drive_link: string | null
   publisher_name: string | null
+  publisher_flag?: 'Top Publisher' | 'Potential Top Publisher' | null
+  dev_tier?: number | null
   assigned_date: string | null
   evaluate_date: string | null
   category_group: string
@@ -632,6 +637,17 @@ function ShortListEvalTab() {
   const pickedBatch = batchParam === 'all' ? '' : batchParam || (view === 'shortlist' ? defaultBatch : '')
   const filterBatch = view === 'monthly' && parseBatchPick(pickedBatch).month ? '' : pickedBatch
   const batchPick = parseBatchPick(filterBatch)
+  // Search over title + store id across EVERY category group and batch (a game's id does
+  // not say which group it sits in). While live it overrides the narrowing filters, as on
+  // the Evaluate tab; clearing the box brings the untouched filters back.
+  const [slSearch, setSlSearch] = useState('')
+  const [slDebounced, setSlDebounced] = useState('')
+  useEffect(() => {
+    const t = setTimeout(() => setSlDebounced(slSearch), SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(t)
+  }, [slSearch])
+  const slSearching = slDebounced.trim().length >= SEARCH_MIN_CHARS
+  const slQuery = slSearching ? slDebounced.trim() : ''
   // The batch labels the pick covers, or null for all batches.
   const pickedLabels = batchPick.month ? batchLabelsOfMonth(batchPick.month) : batchPick.batch ? [batchPick.batch] : null
   const setFilterBatch = (v: string) => {
@@ -740,18 +756,19 @@ function ShortListEvalTab() {
     const seq = ++fetchSeqRef.current
     setLoading(true)
     try {
-      const params = scopeParams()
-      params.set('limit', '500')
+      const params = slQuery ? new URLSearchParams({ category: 'all', q: slQuery }) : scopeParams()
+      params.set('limit', slQuery ? String(SEARCH_PAGE_SIZE) : '500')
       params.set('sort', sortAsc ? 'asc' : 'desc')
       // Dropdowns come from /facets now; this request only pays for its own rows.
       params.set('meta', '0')
       // Counts for the stat cards ride along with the rows: one request, one round trip.
-      params.set('breakdown', '1')
+      if (!slQuery) params.set('breakdown', '1')
       // Filter batch server-side: doing it client-side over the 500-row page meant
       // batch rows outside the loaded window vanished (and the count flipped with
       // sort direction). Let the DB filter before LIMIT instead.
       // A month pick sends batch_month: the API keeps W1..W4 of that month.
-      if (batchPick.batch) params.set('batch', batchPick.batch)
+      if (slQuery) { /* a search looks at every batch */ }
+      else if (batchPick.batch) params.set('batch', batchPick.batch)
       else if (batchPick.month) params.set('batch_month', batchPick.month)
       const res = await fetch(`/api/evaluations?${params}`)
       if (!res.ok) throw new Error(String(res.status))
@@ -777,7 +794,7 @@ function ShortListEvalTab() {
       if (seq === fetchSeqRef.current) setLoadFailed(true)
     }
     if (seq === fetchSeqRef.current) setLoading(false)
-  }, [scopeParams, batchPick.batch, batchPick.month, sortAsc, df.autoMonth])
+  }, [scopeParams, batchPick.batch, batchPick.month, sortAsc, df.autoMonth, slQuery])
 
   useEffect(() => {
     if (df.suppressFacetsRef.current) { df.suppressFacetsRef.current = false; return }
@@ -1068,6 +1085,8 @@ function ShortListEvalTab() {
           />
         )}
 
+        <SearchInput value={slSearch} onChange={setSlSearch} placeholder="Search title or game id (all groups)" width={260} />
+
         <FilterSpacer />
         <ClearFilters visible={filtersOn} onClear={clearFilters} />
         <FilterCount loading={loading} shown={data.length} total={total} />
@@ -1138,11 +1157,12 @@ function ShortListEvalTab() {
                           <span className="cell-name" title={item.title}>{item.title}</span>
                           <CopyBtn text={item.title} />
                         </div>
-                        {(item.batch || item.initial_evaluator || view === 'monthly') && (
+                        {(item.batch || item.initial_evaluator || view === 'monthly' || hasPublisherBadges(item)) && (
                           <div className="slg-chips">
                             {item.batch && <span className="badge info">{item.batch}</span>}
                             {item.initial_evaluator && <span className="badge neutral">{item.initial_evaluator}</span>}
-                            {view === 'monthly' && <span className="badge neutral">{bucketLabel(item.category_group)}</span>}
+                            {(view === 'monthly' || slSearching) && <span className="badge neutral">{bucketLabel(item.category_group)}</span>}
+                            <PublisherBadges data={item} />
                           </div>
                         )}
                         {(item.publisher_name || item.release_date) && (
@@ -1285,8 +1305,9 @@ const EvalRow = memo(function EvalRow({ ev, idx, isActive, activeRowRef, onOpen,
         <td>
           <GameCell icon={ev.icon_url} os={ev.os} hideMark title={<Highlight text={ev.title} term={term} />}
             publisher={ev.publisher_name} releaseDate={ev.release_date} genres={genres}
-            extra={showGroup || idMatched ? (
+            extra={showGroup || idMatched || hasPublisherBadges(ev) ? (
               <>
+                <PublisherBadges data={ev} />
                 {showGroup && ev.category_group && <span className="badge neutral group-tag">{bucketLabel(ev.category_group)}</span>}
                 {idMatched && (
                   <span style={{ fontSize: 'var(--fs-11)', color: 'var(--faint)', fontFamily: 'var(--num)' }}>

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { publisherBadgeColumns } from '@/lib/publisher-badges'
 import { requireAuth } from '@/lib/auth-guard'
 import { sql } from '@/lib/db'
 import { getCurrentBatch } from '@/lib/current-batch'
@@ -92,6 +93,7 @@ export async function GET(
         gi.metadata->'content_rating' AS content_rating,
         COALESCE(dev.developer_name, dev.dev_company) AS publisher_name,
         dev.developer_link AS publisher_link,
+        ${publisherBadgeColumns()},
         ps.stores AS pair_stores
       FROM game_evaluations ge
       JOIN game_evaluations rq ON ge.id = CASE WHEN rq.pair_back THEN rq.pair_eval_id ELSE rq.id END

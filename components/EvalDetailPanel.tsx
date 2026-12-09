@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, type ReactNode } from 'react'
 import { StyledSelect } from '@/components/StyledSelect'
+import PublisherBadges, { hasPublisherBadges } from '@/components/PublisherBadges'
 import { BatchPicker } from '@/components/ui/BatchPicker'
 import ManualScreenshotsCard, { type ManualScreenshotsHandle } from '@/components/ManualScreenshotsCard'
 import { Lightbox } from '@/components/Lightbox'
@@ -103,6 +104,8 @@ export interface EvalDetail {
   content_rating: string | null
   publisher_name: string | null
   publisher_link: string | null
+  publisher_flag?: 'Top Publisher' | 'Potential Top Publisher' | null
+  dev_tier?: number | null
   /** A linked iOS + Android pair (the row above is its front row); null for a single-store game. */
   pair?: EvalPair | null
 }
@@ -1538,7 +1541,14 @@ export default function EvalDetailPanel({ initialGameId, gameList, category, rol
 
             {/* Info grid with QR */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: '10px 10px' }}>
-              <InfoField label="Publisher" value={gi.publisher_name} copyValue={gi.publisher_name || ''} />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                <InfoField label="Publisher" value={gi.publisher_name} copyValue={gi.publisher_name || ''} />
+                {hasPublisherBadges(ev) && (
+                  <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                    <PublisherBadges data={ev} />
+                  </div>
+                )}
+              </div>
               <InfoField label="Assigned" value={fmtDateVN(ev.assigned_date)} />
               {gi.app_link ? (
                 <div 
