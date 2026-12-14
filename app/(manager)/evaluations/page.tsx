@@ -757,7 +757,14 @@ function ShortListEvalTab() {
     const seq = ++fetchSeqRef.current
     setLoading(true)
     try {
-      const params = slQuery ? new URLSearchParams({ category: 'all', q: slQuery }) : scopeParams()
+      const params = slQuery ? new URLSearchParams({ category: 'all', q: slQuery, scope: 'keep' }) : scopeParams()
+      // Search spans every category group and batch but keeps the tab's own scope
+      // (List_Idea on Short List, the final conclusions on Monthly). Dropping it leaked
+      // Bypass/Skip rows into the list.
+      if (slQuery) {
+        if (conclusionsParam) params.set('conclusions', conclusionsParam)
+        if (finalsParam) params.set('final_conclusions', finalsParam)
+      }
       if (topPub && !slQuery) params.set('top_pub', '1')
       params.set('limit', slQuery ? String(SEARCH_PAGE_SIZE) : '500')
       params.set('sort', sortAsc ? 'asc' : 'desc')
@@ -796,7 +803,7 @@ function ShortListEvalTab() {
       if (seq === fetchSeqRef.current) setLoadFailed(true)
     }
     if (seq === fetchSeqRef.current) setLoading(false)
-  }, [scopeParams, batchPick.batch, batchPick.month, sortAsc, df.autoMonth, slQuery, topPub])
+  }, [scopeParams, batchPick.batch, batchPick.month, sortAsc, df.autoMonth, slQuery, topPub, conclusionsParam, finalsParam])
 
   useEffect(() => {
     if (df.suppressFacetsRef.current) { df.suppressFacetsRef.current = false; return }
