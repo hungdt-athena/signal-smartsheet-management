@@ -11,11 +11,15 @@ interface MultiSelectProps {
   style?: React.CSSProperties
   /** Accessible name when there is no visible label; read as "name: current value". */
   ariaLabel?: string
+  /** Filter use: tint the control while anything is picked (nothing picked = all). */
+  filter?: boolean
+  /** A first row that clears the pick, e.g. "All conclusions". Checked while nothing is picked. */
+  clearLabel?: string
 }
 
 interface MenuPos { top?: number; bottom?: number; left: number; width: number; maxHeight: number }
 
-export function MultiSelect({ value, onChange, options, placeholder = 'Select', disabled, style, ariaLabel }: MultiSelectProps) {
+export function MultiSelect({ value, onChange, options, placeholder = 'Select', disabled, style, ariaLabel, filter = false, clearLabel }: MultiSelectProps) {
   const [open, setOpen] = useState(false)
   const [pos, setPos] = useState<MenuPos | null>(null)
   const ref = useRef<HTMLDivElement>(null)
@@ -56,10 +60,12 @@ export function MultiSelect({ value, onChange, options, placeholder = 'Select', 
     else onChange([...value, v])
   }
 
+  // Picked names in full when they fit the button; a count when they would not.
+  const picked = value.map(v => options.find(o => o.value === v)?.label ?? v).join(', ')
   const label = value.length === 0
-    ? placeholder
-    : value.length === 1
-      ? options.find(o => o.value === value[0])?.label ?? '1 selected'
+    ? (clearLabel ?? placeholder)
+    : value.length === 1 || picked.length <= 22
+      ? picked
       : `${value.length} selected`
 
   return (
@@ -67,14 +73,15 @@ export function MultiSelect({ value, onChange, options, placeholder = 'Select', 
       <button
         ref={btnRef}
         type="button"
-        className="ssel-btn"
+        className={'ssel-btn' + (filter && value.length > 0 ? ' is-active' : '')}
         aria-expanded={open}
         aria-haspopup="listbox"
+        title={value.length > 1 ? picked : undefined}
         aria-label={ariaLabel ? `${ariaLabel}: ${label}` : undefined}
         disabled={disabled}
         onClick={() => !disabled && setOpen(!open)}
       >
-        <span style={{ color: value.length > 0 ? 'var(--text)' : 'var(--faint)' }}>
+        <span style={{ color: value.length > 0 || filter ? undefined : 'var(--faint)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {label}
         </span>
         <span className="chev">
@@ -85,14 +92,16 @@ export function MultiSelect({ value, onChange, options, placeholder = 'Select', 
         </span>
       </button>
       {open && pos && createPortal(
-        <div ref={menuRef} className="ssel-menu"
+        <div ref={menuRef} className="ssel-menu" role="listbox" aria-multiselectable="true" aria-label={ariaLabel}
           style={{ position: 'fixed', top: pos.top, bottom: pos.bottom, left: pos.left, width: pos.width, maxHeight: pos.maxHeight }}>
-          {options.map(opt => {
-            const checked = value.includes(opt.value)
+          {[...(clearLabel ? [{ value: '\u0000clear', label: clearLabel }] : []), ...options].map(opt => {
+            const isClear = opt.value === '\u0000clear'
+            const checked = isClear ? value.length === 0 : value.includes(opt.value)
             return (
               <div key={opt.value}
+                role="option" aria-selected={checked}
                 className={'ssel-opt msel-opt' + (checked ? ' sel' : '')}
-                onClick={() => toggle(opt.value)}>
+                onClick={() => isClear ? onChange([]) : toggle(opt.value)}>
                 <span style={{
                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                   width: 16, height: 16, borderRadius: 3, flexShrink: 0,

@@ -123,14 +123,21 @@ describe('Short List / Monthly views', () => {
     await screen.findByText('Alpha')
     expect(screen.getByRole('button', { name: 'Batch' })).toHaveAttribute('aria-pressed', 'true')
 
-    const select = screen.getByLabelText('Final conclusions') as HTMLSelectElement
-    expect(select.value).toBe('all')
-    expect(Array.from(select.options).map(o => o.textContent).filter(x => x && x !== 'Final conclusions')).toEqual(
+    const menu = screen.getByRole('button', { name: /^Final conclusion:/ })
+    expect(menu).toHaveTextContent('All final conclusions')
+    fireEvent.click(menu)
+    expect(within(screen.getByRole('listbox', { name: 'Final conclusion' })).getAllByRole('option').map(o => o.textContent)).toEqual(
       ['All final conclusions', 'Not set', 'Insight', 'Priority IV', 'Bypass', 'Other (all except Insight, Priority IV)'])
 
-    fireEvent.change(select, { target: { value: 'Priority IV' } })
+    fireEvent.click(screen.getByRole('option', { name: 'Priority IV' }))
     await waitFor(() => expect(lastRows(urls).get('final_conclusions')).toBe('Priority IV'))
-    fireEvent.change(select, { target: { value: 'all' } })
+    // More than one at a time: each pick adds to the list.
+    fireEvent.click(screen.getByRole('option', { name: 'Not set' }))
+    await waitFor(() => expect(lastRows(urls).get('final_conclusions')).toBe('Priority IV,(none)'))
+    // Other stands for every call but Insight and Priority IV.
+    fireEvent.click(screen.getByRole('option', { name: /^Other/ }))
+    await waitFor(() => expect(lastRows(urls).get('final_conclusions')).toBe('Priority IV,(none),Bypass'))
+    fireEvent.click(screen.getByRole('option', { name: 'All final conclusions' }))
     await waitFor(() => expect(lastRows(urls).get('final_conclusions')).toBeNull())
   })
 
@@ -173,17 +180,18 @@ describe('Short List / Monthly views', () => {
     fireEvent.click(view('Monthly'))
     await waitFor(() => expect(lastRows(urls).get('batch_month')).toBe('2026-10'))
 
-    const select = screen.getByLabelText('Final conclusions') as HTMLSelectElement
-    expect(select.value).toBe('all')
-    expect(Array.from(select.options).map(o => o.textContent).filter(x => x && x !== 'Final conclusions')).toEqual(['All final conclusions', 'Insight', 'Priority IV'])
+    const menu = screen.getByRole('button', { name: /^Final conclusion:/ })
+    expect(menu).toHaveTextContent('All final conclusions')
+    fireEvent.click(menu)
+    expect(within(screen.getByRole('listbox', { name: 'Final conclusion' })).getAllByRole('option').map(o => o.textContent)).toEqual(['All final conclusions', 'Insight', 'Priority IV'])
     expect(lastRows(urls).get('final_conclusions')).toBe('Insight,Priority IV')
 
-    fireEvent.change(select, { target: { value: 'Insight' } })
+    fireEvent.click(screen.getByRole('option', { name: 'Insight' }))
     await waitFor(() => expect(lastRows(urls).get('final_conclusions')).toBe('Insight'))
     await waitFor(() => expect(view(/^W1/)).toHaveTextContent('3'))
     expect(view(/^W1/)).not.toHaveTextContent('Priority IV')
 
-    fireEvent.change(select, { target: { value: 'all' } })
+    fireEvent.click(screen.getByRole('option', { name: 'All final conclusions' }))
     await waitFor(() => expect(lastRows(urls).get('final_conclusions')).toBe('Insight,Priority IV'))
   })
 

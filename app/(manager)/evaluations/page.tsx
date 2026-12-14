@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { useSession } from 'next-auth/react'
 import { useSearchParams } from 'next/navigation'
 import { StyledSelect } from '@/components/StyledSelect'
+import { MultiSelect } from '@/components/MultiSelect'
 import { DateFilter, dateFilterParams, monthToValue, valueToYearMonth } from '@/components/DateFilter'
 import type { YearMonth } from '@/components/DateFilter'
 import { useDateFilter } from '@/hooks/useDateFilter'
@@ -625,8 +626,11 @@ function ShortListEvalTab() {
   const [evParam, setFilterEvaluator] = useUrlState('ev', '')
   // Only managers have the evaluator filter; the server locks an evaluator to their own rows.
   const filterEvaluator = isManager ? evParam : ''
-  // final: the Final conclusions menu value ('' = all, 'other', '(none)' or one conclusion).
+  // final: the Final conclusions pick, comma-joined ('' = all). Each item is a conclusion,
+  // '(none)' (not set) or 'other' (every conclusion but Insight and Priority IV).
   const [finalParam, setFinalParam] = useUrlState('final', '')
+  const finalPicks = finalParam ? finalParam.split(',').filter(Boolean) : []
+  const setFinalPicks = (v: string[]) => setFinalParam(v.join(','))
 
   const [breakdown, setBreakdown] = useState<BreakdownRow[] | null>(null)
   const shortListScope = useRef<{ category: string; batch: string; final: string } | null>(null)
@@ -671,11 +675,11 @@ function ShortListEvalTab() {
   // Initial conclusion is fixed: List_Idea is what Short List is; Monthly takes any.
   const conclusionsParam = view === 'monthly' ? '' : 'List_Idea'
   const otherFinals = finalConclusionOptions.filter(c => !MONTHLY_FINALS.includes(c))
-  const otherKey = otherFinals.join(',')
   // As a joined string, so the fetch callbacks keep their identity between renders.
+  const monthlyPicks = finalPicks.filter(c => MONTHLY_FINALS.includes(c))
   const finalsParam = view === 'monthly'
-    ? (MONTHLY_FINALS.includes(finalParam) ? finalParam : MONTHLY_FINALS.join(','))
-    : finalParam === 'other' ? otherKey : finalParam
+    ? (monthlyPicks.length ? monthlyPicks : MONTHLY_FINALS).join(',')
+    : Array.from(new Set(finalPicks.flatMap(c => c === 'other' ? otherFinals : [c]))).join(',')
 
   // Short List is organised by batch, so the date filter defaults to all-time
   // (evaluated basis) rather than the current month — the month would fight the
@@ -981,8 +985,10 @@ function ShortListEvalTab() {
     const ins = sumN(scope.filter(r => r.final_conclusion === 'Insight'))
     const p4 = sumN(scope.filter(r => r.final_conclusion === 'Priority IV'))
     const other = all - none - ins - p4
-    // The card that matches the Final conclusions menu, if any.
-    const active = finalParam === '' ? 'all' : finalParam === FINAL_CONCLUSION_NONE ? 'none' : finalParam
+    // The card that matches the Final conclusions menu, if any (only a single pick has one).
+    const active = finalPicks.length === 0 ? 'all'
+      : finalPicks.length > 1 ? ''
+      : finalPicks[0] === FINAL_CONCLUSION_NONE ? 'none' : finalPicks[0]
     const mk = (key: string, label: string, n: number, tone: string, param: string) => (
       <StatCard key={key} label={label} value={loaded ? fmtN(n) : '–'} tone={tone}
         bar={loaded ? { fill: 100, parts: [{ color: tone, pct: all ? (n / all) * 100 : 0 }] } : undefined}
@@ -1069,29 +1075,26 @@ function ShortListEvalTab() {
 
         {view === 'monthly' ? (
           // All = both calls that put a game into Record; Monthly never lists any other.
-          <StyledSelect
-            value={MONTHLY_FINALS.includes(finalParam) ? finalParam : 'all'}
-            onChange={v => setFinalParam(v === 'all' ? '' : v)}
-            placeholder="Final conclusions"
+          <MultiSelect
+            value={monthlyPicks}
+            onChange={setFinalPicks}
+            clearLabel="All final conclusions"
             ariaLabel="Final conclusion"
             filter
-            inactiveValue="all"
             style={{ width: 190 }}
-            options={[{ value: 'all', label: 'All final conclusions' }, ...MONTHLY_FINALS.map(c => ({ value: c, label: c }))]}
+            options={MONTHLY_FINALS.map(c => ({ value: c, label: c }))}
           />
         ) : (
           // The initial conclusion is fixed to List_Idea here (that is what Short List is);
           // the stat cards above are shortcuts into this same filter.
-          <StyledSelect
-            value={finalParam || 'all'}
-            onChange={v => setFinalParam(v === 'all' ? '' : v)}
-            placeholder="Final conclusions"
+          <MultiSelect
+            value={finalPicks}
+            onChange={setFinalPicks}
+            clearLabel="All final conclusions"
             ariaLabel="Final conclusion"
             filter
-            inactiveValue="all"
             style={{ width: 190 }}
             options={[
-              { value: 'all', label: 'All final conclusions' },
               { value: FINAL_CONCLUSION_NONE, label: 'Not set' },
               ...finalConclusionOptions.map(c => ({ value: c, label: c })),
               { value: 'other', label: 'Other (all except Insight, Priority IV)' },
@@ -1430,7 +1433,9 @@ function EvaluationsPageInner() {
   const [evParam, setFilterEvaluator] = useUrlState('ev', '')
   // Only managers have the evaluator filter; the server locks an evaluator to their own rows.
   const filterEvaluator = isManager ? evParam : ''
+  // concl: the Conclusion pick, comma-joined ('' = all).
   const [filterConclusion, setFilterConclusion] = useUrlState('concl', '')
+  const conclusionPicks = filterConclusion ? filterConclusion.split(',').filter(Boolean) : []
   const [statusParam, setFilterStatus] = useUrlState('status', '')
   const filterStatus = statusParam === 'pending' || statusParam === 'done' ? statusParam : ''
   const [sortParam, setSortParam] = useUrlState('sort', 'asc')
@@ -1507,7 +1512,7 @@ function EvaluationsPageInner() {
       // request's identity, which made it wait for useSession() to resolve and then fire
       // a second time when it did. Managers still send their picked filter.
       if (filterEvaluator) params.set('evaluator', filterEvaluator)
-      if (filterConclusion) params.set('conclusion', filterConclusion)
+      if (filterConclusion) params.set('conclusions', filterConclusion)
       if (filterStatus) params.set('status', filterStatus)
       for (const [k, v] of Object.entries(evalDateParams())) params.set(k, v)
       const res = await fetch(`/api/evaluations/facets?${params}`)
@@ -1544,7 +1549,7 @@ function EvaluationsPageInner() {
       if (activeQuery) {
         params.set('q', activeQuery)
       } else {
-        if (filterConclusion) params.set('conclusion', filterConclusion)
+        if (filterConclusion) params.set('conclusions', filterConclusion)
         if (filterStatus) params.set('status', filterStatus)
         if (topPub) params.set('top_pub', '1')
         // Pending is always shown all-time on the assigned basis: a game awaiting
@@ -1754,15 +1759,15 @@ function EvaluationsPageInner() {
             />
           )}
 
-          <StyledSelect
-            value={filterConclusion}
-            onChange={setFilterConclusion}
+          <MultiSelect
+            value={conclusionPicks}
+            onChange={v => setFilterConclusion(v.join(','))}
             disabled={searching}
-            placeholder="All conclusions"
+            clearLabel="All conclusions"
             ariaLabel="Conclusion"
             filter
             style={{ width: 220 }}
-            options={[{ value: '', label: 'All conclusions' }, ...conclusionOptions.map(c => ({ value: c, label: prettyConclusion(c) }))]}
+            options={conclusionOptions.map(c => ({ value: c, label: prettyConclusion(c) }))}
           />
 
           <TopPubCheck checked={topPub} onChange={setTopPub} disabled={searching} />

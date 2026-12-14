@@ -214,7 +214,10 @@ describe('Short List select mode', () => {
     ['evaluator', () => fireEvent.change(screen.getByLabelText('All evaluators'), { target: { value: 'PhuongNT1' } })],
     ['batch', () => pickBatch('Batch', 'W4 Sep, 2026')],
     // The bar's multi-select is Final conclusions; the cards are shortcuts into the same filter.
-    ['final conclusion (menu)', () => fireEvent.change(screen.getByLabelText('Final conclusions'), { target: { value: 'Good' } })],
+    ['final conclusion (menu)', () => {
+      fireEvent.click(screen.getByRole('button', { name: /^Final conclusion:/ }))
+      fireEvent.click(screen.getByRole('option', { name: 'Good' }))
+    }],
     // Final conclusion is filtered from the stat cards now, not a select.
     ['final conclusion (card)', () => fireEvent.click(screen.getByRole('button', { name: /^Not set/ }))],
     ['date range', () => {
