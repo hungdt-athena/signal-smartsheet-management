@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireManager } from '@/lib/auth-guard'
+import { requireExporter } from '@/lib/auth-guard'
 import { countExportGames, listExportLabels, loadExportGames } from '@/lib/shortlist-export/games'
 import { exportFileName, resolveScope } from '@/lib/shortlist-export/scope'
 import { buildTabs } from '@/lib/shortlist-export/table'
@@ -15,7 +15,7 @@ export const maxDuration = 300
 
 // Short List export: the Insight / Priority IV games of one batch or one month, as a Google
 // Slides deck (copy of the Master Template), a Google Sheet, or an xlsx download.
-// Managers only (admin + moderator).
+// Managers (admin + moderator) and Report owners.
 
 const BAD_PICK = 'Pick a batch or month from W2 Jul 2026 on'
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -24,7 +24,7 @@ const bad = (error: string) => NextResponse.json({ error }, { status: 400 })
 
 /** labels: the exportable batch labels. counts: games of `pick`, when one is given. */
 export async function GET(req: NextRequest) {
-  const guard = await requireManager()
+  const guard = await requireExporter()
   if (guard) return guard
   const labels = await listExportLabels()
   const pick = req.nextUrl.searchParams.get('pick')
@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const guard = await requireManager()
+  const guard = await requireExporter()
   if (guard) return guard
 
   const body = await req.json().catch(() => null) as { pick?: unknown; types?: unknown; format?: unknown } | null

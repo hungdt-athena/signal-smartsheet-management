@@ -45,7 +45,7 @@ async function fetchRecorderNames(): Promise<string[]> {
 // directly in the database or by another instance.
 const USER_CACHE_TTL_MS = 30_000
 
-interface CachedUser { id: number; name: string; role: string; active: boolean }
+interface CachedUser { id: number; name: string; role: string; additional_role: string | null; active: boolean }
 const userCache = new Map<string, { at: number; row: CachedUser | null }>()
 
 /** Drop a user's cached row so the next request re-reads it. Call after any write
@@ -61,7 +61,7 @@ async function readUser(email: string): Promise<CachedUser | null> {
   if (hit && Date.now() - hit.at < USER_CACHE_TTL_MS) return hit.row
 
   const rows = await sql<CachedUser[]>`
-    SELECT id, name, role, active FROM dashboard_users WHERE email = ${email}
+    SELECT id, name, role, additional_role, active FROM dashboard_users WHERE email = ${email}
   `
   const row = rows[0] ?? null
   userCache.set(key, { at: Date.now(), row })
@@ -134,6 +134,7 @@ export const authOptions: NextAuthOptions = {
         if (row && row.active !== false) {
           session.user.id = row.id
           session.user.role = row.role as typeof session.user.role
+          session.user.additionalRole = row.additional_role
           session.user.name = row.name
         }
       } catch (e) {

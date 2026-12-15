@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getSession } from '@/lib/session'
+import { canExportShortList } from '@/lib/roles'
 
 type Role = 'admin' | 'moderator' | 'evaluator'
 
@@ -28,6 +29,17 @@ export function requireManager(): Promise<NextResponse | null> {
  *  can do too, so reach for requireManager unless the action is one of these. */
 export function requireAdmin(): Promise<NextResponse | null> {
   return requireRole(['admin'])
+}
+
+/** Short List export: the manager tier, plus anyone whose additional role is Report owner. */
+export async function requireExporter(): Promise<NextResponse | null> {
+  if (process.env.SKIP_AUTH === 'true') return null
+  const session = await getSession()
+  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!canExportShortList(session.user.role, session.user.additionalRole)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
+  return null
 }
 
 /** Returns null if the user is logged in (any role), or 401 if not.

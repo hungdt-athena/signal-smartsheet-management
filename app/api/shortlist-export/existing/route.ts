@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireManager } from '@/lib/auth-guard'
+import { requireExporter } from '@/lib/auth-guard'
 import { listExportLabels } from '@/lib/shortlist-export/games'
 import { exportFileName, resolveScope } from '@/lib/shortlist-export/scope'
 import { findExport, getExportAuth } from '@/lib/shortlist-export/google'
@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 // can show "Open file" instead of building the same file again. xlsx has nothing to find.
 // GET ?pick=<BatchPicker value>&types=insight,priority_iv&format=slides|sheets
 export async function GET(req: NextRequest) {
-  const guard = await requireManager()
+  const guard = await requireExporter()
   if (guard) return guard
   const sp = req.nextUrl.searchParams
   const format = sp.get('format') as ExportFormat

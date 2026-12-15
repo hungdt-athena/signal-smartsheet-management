@@ -4,6 +4,7 @@ import { sql } from '@/lib/db'
 import { getSession } from '@/lib/session'
 import { invalidateUserCache } from '@/lib/auth'
 import { renamePerson } from '@/lib/rename-person'
+import { isAdditionalRole, ADDITIONAL_ROLES } from '@/lib/roles'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,7 +24,7 @@ async function callerIsAdmin(): Promise<boolean> {
 }
 // Job classification, independent of the access role. Set manually per user;
 // the Report tab groups performance by it (Fulltime vs Freelancer).
-const VALID_TITLES = ['Admin', 'Fulltime', 'Freelancer', 'Recorder']
+const VALID_TITLES = ['Admin', 'Fulltime', 'Freelancer']
 
 // GET /api/admin/users — list all users
 export async function GET() {
@@ -33,7 +34,7 @@ export async function GET() {
   // Active first, so the working roster is what you see and the deactivated tail
   // sits at the bottom instead of being interleaved with it.
   const users = await sql`
-    SELECT id, email, name, role, title, active, created_at
+    SELECT id, email, name, role, title, additional_role, active, created_at
     FROM dashboard_users
     ORDER BY active DESC, created_at ASC
   `
@@ -80,15 +81,15 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// PUT /api/admin/users — update role / display name / title / active (any subset)
+// PUT /api/admin/users — update role / display name / title / additional role / active (any subset)
 export async function PUT(req: NextRequest) {
   const guard = await requireManager()
   if (guard) return guard
 
   const body = await req.json()
-  const { id, role, name, title, active } = body
-  if (!id || (role === undefined && name === undefined && title === undefined && active === undefined)) {
-    return NextResponse.json({ error: 'id and at least one of role, name, title, active are required' }, { status: 400 })
+  const { id, role, name, title, active, additional_role } = body
+  if (!id || (role === undefined && name === undefined && title === undefined && active === undefined && additional_role === undefined)) {
+    return NextResponse.json({ error: 'id and at least one of role, name, title, additional_role, active are required' }, { status: 400 })
   }
   if (active !== undefined && typeof active !== 'boolean') {
     return NextResponse.json({ error: 'active must be boolean' }, { status: 400 })
@@ -109,6 +110,10 @@ export async function PUT(req: NextRequest) {
   // title: '' / null clears it, otherwise must be a known value
   if (title !== undefined && title !== null && title !== '' && !VALID_TITLES.includes(title)) {
     return NextResponse.json({ error: `title must be one of: ${VALID_TITLES.join(', ')}` }, { status: 400 })
+  }
+  // additional_role: '' / null clears it, otherwise must be a known sub role
+  if (additional_role !== undefined && additional_role !== null && additional_role !== '' && !isAdditionalRole(additional_role)) {
+    return NextResponse.json({ error: `additional_role must be one of: ${ADDITIONAL_ROLES.join(', ')}` }, { status: 400 })
   }
   if (name !== undefined && (typeof name !== 'string' || !name.trim())) {
     return NextResponse.json({ error: 'name cannot be empty' }, { status: 400 })
@@ -151,6 +156,7 @@ export async function PUT(req: NextRequest) {
       role = ${role !== undefined ? role : sql`role`},
       name = ${name !== undefined ? name.trim() : sql`name`},
       title = ${title !== undefined ? (title || null) : sql`title`},
+      additional_role = ${additional_role !== undefined ? (additional_role || null) : sql`additional_role`},
       active = ${active !== undefined ? active : sql`active`}
     WHERE id = ${id}
   `

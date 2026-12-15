@@ -22,7 +22,7 @@ const STALE_DAYS = 7
 interface Person {
   key: string          // lower(name) — the id every flag is stored under
   name: string         // display casing
-  title: string        // Admin / Fulltime / Freelancer / Recorder / —
+  title: string        // Admin / Fulltime / Freelancer / —
   lastEval: string | null
   recent: number       // evaluations in the last STALE_DAYS days
   total: number

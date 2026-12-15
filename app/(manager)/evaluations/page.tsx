@@ -24,7 +24,7 @@ import type { EvalDetail, EvalListItem } from '@/components/EvalDetailPanel'
 import { GameAlikeChips, GameAlikeField } from '@/components/GameAlikeField'
 import { TrendTagCell, type GameTrendTag } from '@/components/TrendTagCell'
 import type { GameAlikeGame } from '@/components/weekly-feedback/types'
-import { isManagerRole } from '@/lib/roles'
+import { isManagerRole, seesWholeShortList } from '@/lib/roles'
 import { saveDriveLink } from '@/lib/drive-link-client'
 import { DemoLinkWarning } from '@/components/DemoLinkWarning'
 import { requestLeaveUnsaved } from '@/lib/unsaved-guard'
@@ -598,6 +598,8 @@ function ShortListEvalTab() {
   const role = session?.user?.role
   const userName = session?.user?.name || ''
   const isManager = isManagerRole(role)
+  // Managers and Report owners see every evaluator's Short List games (the server checks it too).
+  const seesAll = seesWholeShortList(role, session?.user?.additionalRole)
   const { final_conclusion: finalConclusionOptions } = useConfig()
 
   const [data, setData] = useState<ShortListItem[]>([])
@@ -624,8 +626,9 @@ function ShortListEvalTab() {
   const [batchParam, setBatchParam] = useUrlState('batch', '')
   const [monthParam] = useUrlState('month', '')
   const [evParam, setFilterEvaluator] = useUrlState('ev', '')
-  // Only managers have the evaluator filter; the server locks an evaluator to their own rows.
-  const filterEvaluator = isManager ? evParam : ''
+  // Only managers and Report owners have the evaluator filter; the server locks everyone
+  // else to their own rows.
+  const filterEvaluator = seesAll ? evParam : ''
   // final: the Final conclusions pick, comma-joined ('' = all). Each item is a conclusion,
   // '(none)' (not set) or 'other' (every conclusion but Insight and Priority IV).
   const [finalParam, setFinalParam] = useUrlState('final', '')
@@ -1021,7 +1024,7 @@ function ShortListEvalTab() {
             <CurrentBatchMenu value={currentBatch} options={currentBatchOptions} startsAt={currentBatchStart}
               onChange={handleCurrentBatchChange} onStartChange={handleCurrentBatchStartChange} />
           )}
-          <ShortListExportButton role={role} defaultPick={view === 'monthly' ? (monthKey ? monthPick(monthKey) : '') : pickedBatch} />
+          <ShortListExportButton role={role} additionalRole={session?.user?.additionalRole} defaultPick={view === 'monthly' ? (monthKey ? monthPick(monthKey) : '') : pickedBatch} />
         </>}
       />
 
@@ -1061,7 +1064,7 @@ function ShortListEvalTab() {
       </FilterBar>
 
       <FilterBar className="ev-filters">
-        {isManager && (
+        {seesAll && (
           <StyledSelect
             value={filterEvaluator}
             onChange={setFilterEvaluator}

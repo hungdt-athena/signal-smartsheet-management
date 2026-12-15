@@ -9,8 +9,8 @@ import type { Session } from 'next-auth'
 // both first-load requests the moment it did. Removing it makes the server the only
 // enforcer, so these tests are what keep the rule honest.
 
-const session = (role: string, name: string): Session => ({
-  user: { id: 1, email: `${name}@athena.studio`, name, role },
+const session = (role: string, name: string, additionalRole: string | null = null): Session => ({
+  user: { id: 1, email: `${name}@athena.studio`, name, role, additionalRole },
   expires: '',
 } as unknown as Session)
 
@@ -50,5 +50,40 @@ describe('resolveEvaluatorScope', () => {
     process.env.SKIP_AUTH = 'true'
     expect(resolveEvaluatorScope(params('evaluator=KhangNA'), null)).toBe('KhangNA')
     expect(resolveEvaluatorScope(params(''), null)).toBe('')
+  })
+})
+
+describe('Report owner on the Short List', () => {
+  const owner = session('evaluator', 'TienNH', 'report_owner')
+
+  it('sees the whole team on the Short List batch view, and can pick an evaluator', () => {
+    expect(resolveEvaluatorScope(params('category=puzzle&conclusions=List_Idea'), owner)).toBe('')
+    expect(resolveEvaluatorScope(params('category=puzzle&conclusions=List_Idea&evaluator=KhangNA'), owner)).toBe('KhangNA')
+  })
+
+  it('sees the whole team on Monthly (positive final conclusions only)', () => {
+    expect(resolveEvaluatorScope(params('category=all&final_conclusions=Insight,Priority IV'), owner)).toBe('')
+  })
+
+  it('keeps the whole team on a Short List search that keeps its scope', () => {
+    expect(resolveEvaluatorScope(params('category=all&q=sand&scope=keep&conclusions=List_Idea'), owner)).toBe('')
+  })
+
+  it('stays own-only everywhere else', () => {
+    // Evaluate tab: no conclusion scope, or a search that drops it.
+    expect(resolveEvaluatorScope(params('category=puzzle&evaluator=KhangNA'), owner)).toBe('TienNH')
+    expect(resolveEvaluatorScope(params('category=all&q=sand&conclusions=List_Idea'), owner)).toBe('TienNH')
+    // Other conclusions, or List_Idea mixed with others.
+    expect(resolveEvaluatorScope(params('conclusions=Bypass'), owner)).toBe('TienNH')
+    expect(resolveEvaluatorScope(params('conclusions=List_Idea,Bypass'), owner)).toBe('TienNH')
+    // "Not decided yet" is not a short-listed game.
+    expect(resolveEvaluatorScope(params('final_conclusions=Insight,(none)'), owner)).toBe('TienNH')
+    // Record view keeps its own recorder scope.
+    expect(resolveEvaluatorScope(params('conclusions=List_Idea&record_view=1'), owner)).toBe('TienNH')
+  })
+
+  it('a recorder or a plain evaluator gets nothing extra on the Short List', () => {
+    expect(resolveEvaluatorScope(params('conclusions=List_Idea'), session('evaluator', 'TienNH', 'recorder'))).toBe('TienNH')
+    expect(resolveEvaluatorScope(params('conclusions=List_Idea'), session('evaluator', 'TienNH'))).toBe('TienNH')
   })
 })

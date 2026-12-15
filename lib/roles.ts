@@ -16,3 +16,22 @@ export const MANAGER_ROLES = ['admin', 'moderator'] as const
 export function isManagerRole(role: string | null | undefined): boolean {
   return role === 'admin' || role === 'moderator'
 }
+
+/** Sub roles on top of the access role. Stored in dashboard_users.additional_role. */
+export const ADDITIONAL_ROLES = ['recorder', 'report_owner'] as const
+export type AdditionalRole = (typeof ADDITIONAL_ROLES)[number]
+
+export function isAdditionalRole(v: unknown): v is AdditionalRole {
+  return typeof v === 'string' && (ADDITIONAL_ROLES as readonly string[]).includes(v)
+}
+
+/** Who may use the Short List export: the manager tier, plus anyone who is a Report owner. */
+export function canExportShortList(role: string | null | undefined, additionalRole: string | null | undefined): boolean {
+  return isManagerRole(role) || additionalRole === 'report_owner'
+}
+
+/** Who sees every evaluator's games on the Short List (batch + Monthly views):
+ *  the manager tier and Report owners. The Evaluate tab stays own-only for a Report owner. */
+export function seesWholeShortList(role: string | null | undefined, additionalRole: string | null | undefined): boolean {
+  return isManagerRole(role) || additionalRole === 'report_owner'
+}

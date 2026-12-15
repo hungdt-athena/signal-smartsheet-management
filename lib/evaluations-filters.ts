@@ -11,7 +11,7 @@ import { sql } from '@/lib/db'
 import {
   SEARCH_MIN_CHARS, POSITIVE_FINAL_CONCLUSIONS, wordStartPattern,
 } from '@/lib/eval-search'
-import { isManagerRole } from '@/lib/roles'
+import { isManagerRole, seesWholeShortList } from '@/lib/roles'
 import type { Session } from 'next-auth'
 
 export type DateBasis = 'assigned' | 'evaluated'
@@ -27,11 +27,31 @@ export function resolveEvaluatorScope(
   searchParams: URLSearchParams,
   session: Session | null,
 ): string {
-  const skipAuth = process.env.SKIP_AUTH === 'true'
-  const isManager = skipAuth || isManagerRole(session?.user?.role)
-  return isManager
+  return seesWholeTeam(searchParams, session)
     ? (searchParams.get('evaluator') || '')
     : (session?.user?.name || ' __no_evaluator__')
+}
+
+/** True when the request only asks for Short List rows: List_Idea games (batch view,
+ *  and its search with scope=keep), or games carrying a positive final conclusion
+ *  (Monthly). The Evaluate tab and the Record view never match. */
+export function isShortListRequest(searchParams: URLSearchParams): boolean {
+  if (searchParams.get('record_view') === '1') return false
+  if (readSearch(searchParams) !== '' && searchParams.get('scope') !== 'keep') return false
+  const split = (k: string) => (searchParams.get(k) || '').split(',').map(c => c.trim()).filter(Boolean)
+  const conclusions = split('conclusions')
+  if (conclusions.length === 1 && conclusions[0] === 'List_Idea') return true
+  if (conclusions.length > 0 || searchParams.get('conclusion') || searchParams.get('exclude_conclusions')) return false
+  const finals = split('final_conclusions')
+  return finals.length > 0 && finals.every(f => (POSITIVE_FINAL_CONCLUSIONS as readonly string[]).includes(f))
+}
+
+/** Managers see the whole team everywhere. A Report owner sees the whole team on the
+ *  Short List only; everywhere else they are an evaluator like any other. */
+export function seesWholeTeam(searchParams: URLSearchParams, session: Session | null): boolean {
+  if (process.env.SKIP_AUTH === 'true') return true
+  if (isManagerRole(session?.user?.role)) return true
+  return seesWholeShortList(session?.user?.role, session?.user?.additionalRole) && isShortListRequest(searchParams)
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')

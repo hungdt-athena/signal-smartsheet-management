@@ -1,13 +1,13 @@
 'use client'
 // Export the Insight / Priority IV games of one batch or one month: a Slides deck from the
 // Master Template, a Google Sheet (both land in the shared "generated" folder), or an xlsx
-// download. Managers only -- ShortListExportButton renders nothing for an evaluator.
+// download. Managers and Report owners -- ShortListExportButton renders nothing for anyone else.
 import { useEffect, useState } from 'react'
 import { Modal } from '@/components/ui/Modal'
 import { Seg } from '@/components/ui/Seg'
 import { BatchPicker, parseBatchPick } from '@/components/ui/BatchPicker'
 import { batchLabelsOfMonth } from '@/lib/batch-month'
-import { isManagerRole } from '@/lib/roles'
+import { canExportShortList } from '@/lib/roles'
 import { fmtDateTimeVN } from '@/lib/format-date'
 import type { ExportFormat, ExportType } from '@/lib/shortlist-export/types'
 
@@ -174,9 +174,9 @@ export function ShortListExportDialog({ onClose, defaultPick }: { onClose: () =>
   )
 }
 
-export function ShortListExportButton({ role, defaultPick }: { role: string | null | undefined; defaultPick: string }) {
+export function ShortListExportButton({ role, additionalRole, defaultPick }: { role: string | null | undefined; additionalRole?: string | null; defaultPick: string }) {
   const [open, setOpen] = useState(false)
-  if (!isManagerRole(role)) return null
+  if (!canExportShortList(role, additionalRole)) return null
   return (
     <>
       <button type="button" className="btn btn-sm" onClick={() => setOpen(true)}>Export</button>

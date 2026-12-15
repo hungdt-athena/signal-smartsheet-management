@@ -16,6 +16,7 @@ interface User {
   name: string
   role: Role
   title: string | null
+  additional_role: string | null
   active: boolean
   created_at: string
 }
@@ -42,7 +43,13 @@ const TITLE_OPTIONS = [
   { value: 'Admin', label: 'Admin' },
   { value: 'Fulltime', label: 'Fulltime' },
   { value: 'Freelancer', label: 'Freelancer' },
-  { value: 'Recorder', label: 'Recorder' },
+]
+
+// Sub role on top of the access role. Report owner can use the Short List export.
+const ADDITIONAL_ROLE_OPTIONS = [
+  { value: '', label: '—' },
+  { value: 'recorder', label: 'Recorder' },
+  { value: 'report_owner', label: 'Report owner' },
 ]
 
 export default function AdminPage() {
@@ -113,7 +120,7 @@ export default function AdminPage() {
     }
   }
 
-  async function updateUser(id: number, patch: { role?: string; name?: string; title?: string; active?: boolean }) {
+  async function updateUser(id: number, patch: { role?: string; name?: string; title?: string; additional_role?: string; active?: boolean }) {
     try {
       const res = await fetch('/api/admin/users', {
         method: 'PUT',
@@ -286,15 +293,16 @@ export default function AdminPage() {
                 <th>Name</th>
                 <th>Role</th>
                 <th>Title</th>
+                <th>Additional role</th>
                 <th>Created</th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
               {active.length === 0 && !loading && !loadFailed && (
-                <tr><td colSpan={6} className="empty">No users yet. Add one above.</td></tr>
+                <tr><td colSpan={7} className="empty">No users yet. Add one above.</td></tr>
               )}
-              {loading && users.length === 0 && <SkeletonRows widths={[200, 110, 120, 120, 70, 80]} rows={4} />}
+              {loading && users.length === 0 && <SkeletonRows widths={[200, 110, 120, 120, 120, 70, 80]} rows={4} />}
               {active.map(u => {
                 const isSuper = u.email === SUPER_ADMIN
                 return (
@@ -337,6 +345,13 @@ export default function AdminPage() {
                         value={u.title || ''}
                         onChange={v => updateUser(u.id, { title: v })}
                         options={TITLE_OPTIONS}
+                      />
+                    </td>
+                    <td>
+                      <StyledSelect
+                        value={u.additional_role || ''}
+                        onChange={v => updateUser(u.id, { additional_role: v })}
+                        options={ADDITIONAL_ROLE_OPTIONS}
                       />
                     </td>
                     <td style={{ color: 'var(--faint)', fontSize: 'var(--fs-12)' }}>
