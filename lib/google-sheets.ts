@@ -117,6 +117,45 @@ export async function readRealtimeStatus(): Promise<RealtimeRow[]> {
   })).filter(r => r.workflow)
 }
 
+/** Set one workflow's lock in the realtime tab (column B of the row whose A matches). */
+export async function setRealtimeStatus(workflow: string, status: 'idle' | 'running'): Promise<boolean> {
+  const auth = getAuthClient()
+  const sheets = google.sheets({ version: 'v4', auth })
+  const res = await sheets.spreadsheets.values.get({
+    spreadsheetId: SPREADSHEET_ID,
+    range: `${REALTIME_SHEET}!A:A`,
+  })
+  const idx = (res.data.values ?? []).findIndex(r => (r[0] ?? '').trim() === workflow)
+  if (idx < 1) return false // 0 is the header
+  await sheets.spreadsheets.values.update({
+    spreadsheetId: SPREADSHEET_ID,
+    range: `${REALTIME_SHEET}!B${idx + 1}`,
+    valueInputOption: 'RAW',
+    requestBody: { values: [[status]] },
+  })
+  return true
+}
+
+/**
+ * Put upload rows a dead run left "in progress" (IN_BATCH / PROCESSING) back to
+ * PENDING so the next run picks them up. Returns the number of rows changed.
+ */
+export async function requeueInFlightYtb(): Promise<number> {
+  const rows = await readYtbUploaded()
+  const stuck = rows.filter(r => ['IN_BATCH', 'PROCESSING'].includes(r.status.trim().toUpperCase()))
+  if (stuck.length === 0) return 0
+  const auth = getAuthClient()
+  const sheets = google.sheets({ version: 'v4', auth })
+  await sheets.spreadsheets.values.batchUpdate({
+    spreadsheetId: SPREADSHEET_ID,
+    requestBody: {
+      valueInputOption: 'RAW',
+      data: stuck.map(r => ({ range: `${YTB_SHEET}!C${r.row_index}`, values: [['PENDING']] })),
+    },
+  })
+  return stuck.length
+}
+
 // ── Flow log tab ──────────────────────────────────────────────────────────────
 
 const FLOW_LOG_SHEET = 'flow_log'

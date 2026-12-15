@@ -47,6 +47,11 @@ export default withAuth(
       return NextResponse.redirect(new URL(NON_MANAGER_HOME, req.url))
     }
 
+    // Console starts and unlocks the automatic flows: admin only.
+    if ((pathname === '/console' || pathname.startsWith('/console/')) && role !== 'admin') {
+      return NextResponse.redirect(new URL(NON_MANAGER_HOME, req.url))
+    }
+
     // In-development views hidden from evaluators (mirror the nav children
     // gated to the manager tier). Same data endpoints stay open because they
     // are shared with always-visible views (e.g. Short List's category filter);
@@ -85,5 +90,6 @@ export const config = {
     '/drive-videos/:path*',
     '/admin/:path*',
     '/config/:path*',
+    '/console/:path*',
   ],
 }

@@ -30,6 +30,7 @@ const ICONS: Record<string, string | string[]> = {
   sliders: ['M4 21V14', 'M4 10V3', 'M12 21V12', 'M12 8V3', 'M20 21V16', 'M20 12V3', 'M1 14H7', 'M9 8H15', 'M17 16H23'],
   book:   ['M4 19.5A2.5 2.5 0 0 1 6.5 17H20', 'M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z'],
   chart:  ['M3 3v18h18', 'M7 15l3-4 3 3 4-6'],
+  terminal: ['M4 17l6-5-6-5', 'M12 19h8'],
 }
 
 interface NavChild { href: string; label: string; roles?: string[]; external?: boolean; badge?: 'record' }
@@ -66,6 +67,7 @@ const NAV_ITEMS: NavItem[] = [
   ]},
   { href: '/admin',           label: 'Users Management', icon: 'shield', roles: ['admin', 'moderator'] },
   { href: '/config',          label: 'Config',     icon: 'sliders', roles: ['admin', 'moderator'] },
+  { href: '/console',         label: 'Console',    icon: 'terminal', roles: ['admin'] },
   { href: '/guide',           label: 'Guide',      icon: 'book', external: true, children: [
     { href: '/evaluator-guide.html#vi', label: 'VI', external: true },
     { href: '/evaluator-guide.html#en', label: 'EN', external: true },
@@ -73,7 +75,7 @@ const NAV_ITEMS: NavItem[] = [
 ]
 
 // System-group items (rendered in the lower "System" nav section).
-const SYSTEM_HREFS = ['/admin', '/config']
+const SYSTEM_HREFS = ['/admin', '/config', '/console']
 
 // useSearchParams requires a Suspense boundary for static prerendering.
 export default function ManagerLayout({ children }: { children: React.ReactNode }) {
