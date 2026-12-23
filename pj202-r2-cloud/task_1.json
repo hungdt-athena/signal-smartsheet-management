@@ -1,0 +1,162 @@
+{
+ "x01": {
+  "game": "im/x01.jpg",
+  "strips": [
+   "strip/x01_2.jpg",
+   "strip/x01_3.jpg"
+  ],
+  "card": {
+   "board": "any",
+   "queue": "slot",
+   "match": "color",
+   "target": "crowd",
+   "entry": "direct"
+  },
+  "core": "Tap a colored block from the pile to send it to the dock. The crowd of the same color streams from the field zones into the docked block. Each zone shows how many people are left. The level is complete when all color zones are emptied.",
+  "control": "tap to select",
+  "ref1": {
+   "img": "row/p00.jpg",
+   "card": "arrow | slot | color | crowd"
+  }
+ },
+ "x02": {
+  "game": "im/x02.jpg",
+  "strips": [
+   "strip/x02_2.jpg",
+   "strip/x02_3.jpg"
+  ],
+  "card": {
+   "board": "open-path",
+   "queue": "slot",
+   "match": "color",
+   "target": "picture",
+   "entry": "direct"
+  },
+  "core": "Tap a numbered cube with an open path to move it into a slot. The cube throws hammers that smash wall blocks of the same color, one per number. The game is over when all slots are full. The level is complete when the whole wall is destroyed.",
+  "control": "tap to select",
+  "ref1": {
+   "img": "row/p01.jpg",
+   "card": "open-path | slot | color | picture"
+  }
+ },
+ "x03": {
+  "game": "im/x03.jpg",
+  "strips": [
+   "strip/x03_2.jpg",
+   "strip/x03_3.jpg"
+  ],
+  "card": {
+   "board": "front-of-the-line",
+   "queue": "loop",
+   "match": "color",
+   "target": "picture",
+   "entry": "direct"
+  },
+  "core": "Tap a tube to launch its balls onto the conveyor. Balls travel in a loop and break the bricks of the same color at the bottom of the tower. The game is over when the conveyor is full. The level is complete when the whole tower is cleared.",
+  "control": "tap to select",
+  "ref1": {
+   "img": "row/p02.jpg",
+   "card": "front-of-the-line | loop | color | picture"
+  }
+ },
+ "x04": {
+  "game": "im/x04.jpg",
+  "strips": [
+   "strip/x04_2.jpg",
+   "strip/x04_3.jpg"
+  ],
+  "card": {
+   "board": "arrow",
+   "queue": "loop",
+   "match": "color",
+   "target": "box",
+   "entry": "direct"
+  },
+  "core": "Tap an arrow snake with a clear way to slide it off the board. It turns into colored sand that flows down into a loop. Sand circulates and fills the top container of the same color in each column. The game is over when the loop is full. The level is complete when all containers are filled.",
+  "control": "tap to select",
+  "ref1": {
+   "img": "row/p03.jpg",
+   "card": "arrow | loop | color | box"
+  }
+ },
+ "x05": {
+  "game": "im/x05.jpg",
+  "strips": [
+   "strip/x05_2.jpg",
+   "strip/x05_3.jpg"
+  ],
+  "card": {
+   "board": "open-path",
+   "queue": "slot",
+   "match": "category",
+   "target": "group",
+   "entry": "direct"
+  },
+  "core": "Tap a tile with an open path to send it to the stack of its category. Tiles with no active category wait in the four slots. A finished stack is replaced by the next category. The game is over when the slots are full. The level is complete when all tiles are sorted.",
+  "control": "tap to select",
+  "ref1": {
+   "img": "row/p04.jpg",
+   "card": "open-path | slot | category | group"
+  }
+ },
+ "x06": {
+  "game": "im/x06.jpg",
+  "strips": [
+   "strip/x06_2.jpg",
+   "strip/x06_3.jpg"
+  ],
+  "card": {
+   "board": "front-of-the-line",
+   "queue": "loop",
+   "match": "color",
+   "target": "picture",
+   "entry": "direct"
+  },
+  "core": "Tap the front soap of a column to load it onto the belt. As it travels up the belt it shoots the germs of the same color on both sides, then drops into the washing machine. The level is complete when all germs are cleared.",
+  "control": "tap to select",
+  "ref1": {
+   "img": "row/p05.jpg",
+   "card": "front-of-the-line | loop | color | picture"
+  }
+ },
+ "x07": {
+  "game": "im/x07.jpg",
+  "strips": [
+   "strip/x07_2.jpg",
+   "strip/x07_3.jpg"
+  ],
+  "card": {
+   "board": "layer",
+   "queue": "slot",
+   "match": "category",
+   "target": "group",
+   "entry": "direct"
+  },
+  "core": "Tap an uncovered card to send it to the pile of its category at the top. A topic card opens a new category pile, and other cards wait in the four slots. A completed pile disappears and frees its place. The game is over when the slots are full. The level is complete when all cards are sorted.",
+  "control": "tap to select",
+  "ref1": {
+   "img": "row/p06.jpg",
+   "card": "layer | slot | category | group"
+  }
+ },
+ "x08": {
+  "game": "im/x08.jpg",
+  "strips": [
+   "strip/x08_2.jpg",
+   "strip/x08_3.jpg"
+  ],
+  "card": {
+   "board": "open-path",
+   "queue": "loop",
+   "match": "color",
+   "target": "box",
+   "entry": "direct"
+  },
+  "core": "Tap exposed blocks of the pixel picture to turn them into balls on the conveyor. Balls travel in a loop and drop into the front box of the same color. A full box leaves and the next one moves up. The game is over when the conveyor is full. The level is complete when the whole picture is cleared.",
+  "control": "tap to select",
+  "ref1": {
+   "img": "row/p07.jpg",
+   "card": "open-path | loop | color | box"
+  }
+ }
+}

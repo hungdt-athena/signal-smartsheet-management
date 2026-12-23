@@ -1,0 +1,153 @@
+{
+ "x09": {
+  "game": "im/x09.jpg",
+  "strips": [
+   "strip/x09_2.jpg",
+   "strip/x09_3.jpg"
+  ],
+  "card": {
+   "board": "stack",
+   "queue": "loop",
+   "match": "color",
+   "target": "column",
+   "entry": "direct"
+  },
+  "core": "Tap a tower to send its top stickmen running on the track. Runners travel along the track and climb onto a tower with the same color on top. The game is over when the track is full. The level is complete when every tower holds four of one color.",
+  "control": "tap to select",
+  "ref1": {
+   "img": "row/p08.jpg",
+   "card": "stack | none | color | column"
+  }
+ },
+ "x10": {
+  "game": "im/x10.jpg",
+  "strips": [
+   "strip/x10_2.jpg",
+   "strip/x10_3.jpg"
+  ],
+  "card": {
+   "board": "any",
+   "queue": "loop",
+   "match": "color",
+   "target": "box",
+   "entry": "direct"
+  },
+  "core": "Tap a cube to dissolve it into colored sand that falls into the funnel. Sand flows around the loop and fills the top container of the same color in each column. The game is over when the loop reaches 100%. The level is complete when all containers are filled.",
+  "control": "tap to select",
+  "ref1": {
+   "img": "row/p09.jpg",
+   "card": "open-path | loop | color | box"
+  }
+ },
+ "x11": {
+  "game": "im/x11.jpg",
+  "strips": [
+   "strip/x11_2.jpg",
+   "strip/x11_3.jpg"
+  ],
+  "card": {
+   "board": "layer",
+   "queue": "slot",
+   "match": "identical",
+   "target": "box",
+   "entry": "direct"
+  },
+  "core": "Tap an uncovered tile to send it to the tray that asks for that tile. Tiles that match no tray wait in the slot row below. A tray clears when it holds three identical tiles and a new tray appears. The game is over when the slots are full. The level is complete when the pile is cleared.",
+  "control": "tap to select",
+  "ref1": {
+   "img": "row/p10.jpg",
+   "card": "layer | slot | category | group"
+  }
+ },
+ "x12": {
+  "game": "im/x12.jpg",
+  "strips": [
+   "strip/x12_2.jpg",
+   "strip/x12_3.jpg"
+  ],
+  "card": {
+   "board": "front-of-the-line",
+   "queue": "slot",
+   "match": "color",
+   "target": "picture",
+   "entry": "direct"
+  },
+  "core": "Tap the front numbered block of a column to send it to the picture. The block fills as many reachable cells of its color as its number. Blocks that cannot paint yet wait in the five slots. The game is over when the slots are full. The level is complete when the picture is fully painted.",
+  "control": "tap to select",
+  "ref1": {
+   "img": "row/p11.jpg",
+   "card": "front-of-the-line | slot | color | picture"
+  }
+ },
+ "x13": {
+  "game": "im/x13.jpg",
+  "strips": [
+   "strip/x13_2.jpg",
+   "strip/x13_3.jpg"
+  ],
+  "card": {
+   "board": "other",
+   "queue": "none",
+   "match": "none",
+   "target": "box",
+   "entry": "na"
+  },
+  "core": "Swipe across the voxel fruit to cut it into pieces. Cut pieces fall past the pegs and drop into the cat's mouth. Each cut uses one of the limited scissors. The level is complete when the cat has eaten enough of the fruit.",
+  "control": "swipe to cut",
+  "ref1": "none"
+ },
+ "x14": {
+  "game": "im/x14.jpg",
+  "strips": [
+   "strip/x14_2.jpg",
+   "strip/x14_3.jpg"
+  ],
+  "card": {
+   "board": "other",
+   "queue": "none",
+   "match": "none",
+   "target": "exit",
+   "entry": "na"
+  },
+  "core": "Drag stair pieces from the tray and place them between platforms. Stickmen pour out of the pipe and walk along the path on their own. Stickmen die if they fall from three blocks or more. The level is complete when enough stickmen reach the exit.",
+  "control": "drag to move",
+  "ref1": "none"
+ },
+ "x15": {
+  "game": "im/x15.jpg",
+  "strips": [
+   "strip/x15_2.jpg",
+   "strip/x15_3.jpg"
+  ],
+  "card": {
+   "board": "front-of-the-line",
+   "queue": "loop",
+   "match": "color",
+   "target": "box",
+   "entry": "direct"
+  },
+  "core": "Tap a front paint bucket to pour its color onto the grid, where it turns into balls. Balls run on the track around the grid and are sucked into the box of the same color at the top. Boxes move along the top conveyor and leave when full. The game is over when the track capacity is exceeded. The level is complete when all buckets are used and boxes filled.",
+  "control": "tap to select",
+  "ref1": {
+   "img": "row/p14.jpg",
+   "card": "front-of-the-line | loop | color | box"
+  }
+ },
+ "x16": {
+  "game": "im/x16.jpg",
+  "strips": [
+   "strip/x16_2.jpg",
+   "strip/x16_3.jpg"
+  ],
+  "card": {
+   "board": "other",
+   "queue": "none",
+   "match": "none",
+   "target": "picture",
+   "entry": "na"
+  },
+  "core": "Swipe to roll the block across the floor one flip at a time. Every glass tile the block lands on is cleared and turns white. The block cannot leave the shaped floor. The level is complete when every tile has been cleared before the timer runs out.",
+  "control": "swipe",
+  "ref1": "none"
+ }
+}
