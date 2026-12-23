@@ -1,0 +1,649 @@
+{
+ "x01": {
+  "clip": 2,
+  "zones": {
+   "board": [
+    0.29,
+    0.7,
+    0.48,
+    0.2
+   ],
+   "queue": [
+    0.37,
+    0.36,
+    0.26,
+    0.12
+   ],
+   "target": [
+    0.25,
+    0.09,
+    0.5,
+    0.22
+   ]
+  },
+  "hl": {
+   "text": "Cả đám đông tí hon nối đuôi ùa từ khu màu vào xe",
+   "kind": "vis",
+   "label": "Đám đông ùa vào",
+   "show": "yes",
+   "box": [
+    [
+     0,
+     0.32,
+     0.16,
+     0.19,
+     0.24
+    ],
+    [
+     4,
+     0.32,
+     0.26,
+     0.15,
+     0.13
+    ],
+    [
+     6,
+     0.23,
+     0.2,
+     0.43,
+     0.25
+    ]
+   ]
+  },
+  "breakdown": {
+   "control": {
+    "same": true,
+    "note": "Tap a vehicle to send it in"
+   },
+   "mechanic": {
+    "same": true,
+    "note": "Docked vehicle collects matching color, leaves when full"
+   },
+   "board": {
+    "same": false,
+    "note": "Loose pile of blocks, no arrows"
+   },
+   "theme": {
+    "same": false,
+    "note": "Crowds on colored field zones, not balls"
+   },
+   "queue_target": {
+    "same": false,
+    "note": "One dock platform, crowd zones instead of ball tube"
+   }
+  },
+  "feature": [
+   "free-form pile",
+   "crowd stream"
+  ],
+  "ref2_ok": "",
+  "ref2_note": "",
+  "warn": ""
+ },
+ "x02": {
+  "clip": 3,
+  "zones": {
+   "board": [
+    0.18,
+    0.32,
+    0.64,
+    0.19
+   ],
+   "queue": [
+    0.06,
+    0.5,
+    0.88,
+    0.08
+   ],
+   "target": [
+    0.09,
+    0.72,
+    0.82,
+    0.23
+   ]
+  },
+  "hl": {
+   "text": "Búa bay ra từ cube, đập tường nổ vụn tung tóe",
+   "kind": "vis",
+   "label": "Búa đập vỡ tường",
+   "show": "yes",
+   "box": [
+    [
+     0,
+     0.09,
+     0.71,
+     0.82,
+     0.24
+    ],
+    [
+     2,
+     0.08,
+     0.72,
+     0.84,
+     0.23
+    ],
+    [
+     4,
+     0.09,
+     0.75,
+     0.82,
+     0.2
+    ]
+   ]
+  },
+  "breakdown": {
+   "control": {
+    "same": true,
+    "note": "Tap a numbered cube"
+   },
+   "mechanic": {
+    "same": true,
+    "note": "Cube in slot clears its number of same color"
+   },
+   "board": {
+    "same": false,
+    "note": "Grid floor with open paths, not corridor lanes"
+   },
+   "theme": {
+    "same": false,
+    "note": "Toy blocks and hammers in a garden"
+   },
+   "queue_target": {
+    "same": false,
+    "note": "Same slot row, brick wall instead of pixel art"
+   }
+  },
+  "feature": [
+   "throwing hammers",
+   "multi-hit cracked block",
+   "locked extra slot"
+  ],
+  "ref2_ok": "",
+  "ref2_note": "",
+  "warn": ""
+ },
+ "x03": {
+  "clip": 2,
+  "zones": {
+   "board": [
+    0.05,
+    0.79,
+    0.9,
+    0.13
+   ],
+   "queue": [
+    0.01,
+    0.53,
+    0.98,
+    0.12
+   ],
+   "target": [
+    0.23,
+    0.08,
+    0.54,
+    0.45
+   ]
+  },
+  "hl": {
+   "text": "Bi từ băng chuyền bắn lên làm gạch tháp vỡ vụn",
+   "kind": "vis",
+   "label": "Gạch vỡ tung",
+   "show": "part",
+   "box": [
+    [
+     4,
+     0.45,
+     0.44,
+     0.2,
+     0.1
+    ],
+    [
+     5,
+     0.35,
+     0.42,
+     0.33,
+     0.19
+    ]
+   ]
+  },
+  "breakdown": {
+   "control": {
+    "same": true,
+    "note": "Tap to launch"
+   },
+   "mechanic": {
+    "same": true,
+    "note": "Units circle the loop, destroy matching color"
+   },
+   "board": {
+    "same": true,
+    "note": "Columns, launch from the front"
+   },
+   "theme": {
+    "same": false,
+    "note": "Glass balls and toy bricks, no pig shooters"
+   },
+   "queue_target": {
+    "same": false,
+    "note": "Loop sits below a tower, not around picture"
+   }
+  },
+  "feature": [
+   "whole tube launch",
+   "locked extra tubes"
+  ],
+  "warn": "ad",
+  "ref2_ok": "",
+  "ref2_note": ""
+ },
+ "x04": {
+  "clip": 2,
+  "zones": {
+   "board": [
+    0.09,
+    0.23,
+    0.82,
+    0.36
+   ],
+   "queue": [
+    0.17,
+    0.7,
+    0.66,
+    0.11
+   ],
+   "target": [
+    0.18,
+    0.82,
+    0.64,
+    0.18
+   ]
+  },
+  "hl": {
+   "text": "Arrow tan thành cát phát sáng, chảy xiết quanh loop",
+   "kind": "vis",
+   "label": "Cát chảy phát sáng",
+   "show": "yes",
+   "box": [
+    [
+     0,
+     0.01,
+     0.5,
+     0.83,
+     0.31
+    ],
+    [
+     3,
+     0.18,
+     0.64,
+     0.66,
+     0.16
+    ],
+    [
+     6,
+     0.17,
+     0.68,
+     0.66,
+     0.13
+    ]
+   ]
+  },
+  "breakdown": {
+   "control": {
+    "same": true,
+    "note": "Tap a free arrow"
+   },
+   "mechanic": {
+    "same": true,
+    "note": "Arrow breaks up, flows to loop, fills boxes"
+   },
+   "board": {
+    "same": true,
+    "note": "Same arrow snake grid"
+   },
+   "theme": {
+    "same": false,
+    "note": "Neon sand on dark blue, not soft gears"
+   },
+   "queue_target": {
+    "same": true,
+    "note": "Funnel into loop, box columns below"
+   }
+  },
+  "feature": [
+   "sand particles",
+   "loop fill percentage",
+   "box fill percentage"
+  ],
+  "ref2_ok": "",
+  "ref2_note": "",
+  "warn": ""
+ },
+ "x05": {
+  "clip": 2,
+  "zones": {
+   "board": [
+    0.12,
+    0.54,
+    0.76,
+    0.33
+   ],
+   "queue": [
+    0.18,
+    0.38,
+    0.64,
+    0.07
+   ],
+   "target": [
+    0.06,
+    0.12,
+    0.88,
+    0.21
+   ]
+  },
+  "hl": {
+   "text": "Tile bay vèo lên chồng, category mới bật ra kèm pháo giấy",
+   "kind": "vis",
+   "label": "Chồng mới bật ra",
+   "show": "yes",
+   "box": [
+    [
+     1,
+     0.36,
+     0.11,
+     0.3,
+     0.14
+    ],
+    [
+     5,
+     0.36,
+     0.04,
+     0.3,
+     0.24
+    ],
+    [
+     6,
+     0.34,
+     0.06,
+     0.48,
+     0.21
+    ]
+   ]
+  },
+  "breakdown": {
+   "control": {
+    "same": true,
+    "note": "Tap a tile"
+   },
+   "mechanic": {
+    "same": true,
+    "note": "Sort tiles by category, spare ones wait"
+   },
+   "board": {
+    "same": false,
+    "note": "Walled maze paths, dimmed blocked tiles"
+   },
+   "theme": {
+    "same": false,
+    "note": "Picture icons on purple, no word cards"
+   },
+   "queue_target": {
+    "same": false,
+    "note": "Three category stacks, four slots"
+   }
+  },
+  "feature": [
+   "maze walls",
+   "hidden dimmed tile",
+   "locked booster"
+  ],
+  "ref2_ok": "",
+  "ref2_note": "",
+  "warn": ""
+ },
+ "x06": {
+  "clip": 3,
+  "zones": {
+   "board": [
+    0.16,
+    0.71,
+    0.68,
+    0.21
+   ],
+   "queue": [
+    0.4,
+    0.24,
+    0.21,
+    0.44
+   ],
+   "target": [
+    0.01,
+    0.3,
+    0.98,
+    0.25
+   ]
+  },
+  "hl": {
+   "text": "Xà phòng lướt qua, vi khuẩn hai bên phồng lên nổ bắn tóe",
+   "kind": "vis",
+   "label": "Vi khuẩn nổ tóe",
+   "show": "yes",
+   "box": [
+    [
+     0,
+     0.72,
+     0.45,
+     0.18,
+     0.09
+    ],
+    [
+     1,
+     0.73,
+     0.41,
+     0.17,
+     0.09
+    ],
+    [
+     3,
+     0.71,
+     0.32,
+     0.19,
+     0.08
+    ]
+   ]
+  },
+  "breakdown": {
+   "control": {
+    "same": true,
+    "note": "Tap the front unit of a column"
+   },
+   "mechanic": {
+    "same": true,
+    "note": "Unit rides belt, auto shoots matching color"
+   },
+   "board": {
+    "same": true,
+    "note": "Columns, only front one can go"
+   },
+   "theme": {
+    "same": false,
+    "note": "Bathroom: soap bars versus germs, washing machine"
+   },
+   "queue_target": {
+    "same": false,
+    "note": "One straight belt, targets both sides, no loop"
+   }
+  },
+  "feature": [
+   "washing machine exit",
+   "straight belt",
+   "locked booster"
+  ],
+  "ref2_ok": "",
+  "ref2_note": "",
+  "warn": ""
+ },
+ "x07": {
+  "clip": 2,
+  "zones": {
+   "board": [
+    0.01,
+    0.46,
+    0.98,
+    0.43
+   ],
+   "queue": [
+    0.06,
+    0.29,
+    0.88,
+    0.13
+   ],
+   "target": [
+    0.26,
+    0.12,
+    0.5,
+    0.14
+   ]
+  },
+  "hl": {
+   "text": "Card bay vào slot, vào chồng thì viền lóe lấp lánh",
+   "kind": "vis",
+   "label": "Card lóe lấp lánh",
+   "show": "part",
+   "box": [
+    [
+     0,
+     0.05,
+     0.28,
+     0.24,
+     0.14
+    ],
+    [
+     1,
+     0.06,
+     0.28,
+     0.24,
+     0.14
+    ],
+    [
+     2,
+     0.51,
+     0.12,
+     0.23,
+     0.15
+    ]
+   ]
+  },
+  "breakdown": {
+   "control": {
+    "same": true,
+    "note": "Tap an uncovered card"
+   },
+   "mechanic": {
+    "same": true,
+    "note": "Send to category, else wait in slots"
+   },
+   "board": {
+    "same": false,
+    "note": "Card stacks on wooden shelves, not tile heap"
+   },
+   "theme": {
+    "same": false,
+    "note": "Picture and word cards on green felt"
+   },
+   "queue_target": {
+    "same": true,
+    "note": "Category piles on top, spare slot row below"
+   }
+  },
+  "feature": [
+   "topic card",
+   "word cards",
+   "undo button"
+  ],
+  "ref2_ok": "",
+  "ref2_note": "",
+  "warn": ""
+ },
+ "x08": {
+  "clip": 2,
+  "zones": {
+   "board": [
+    0.07,
+    0.52,
+    0.86,
+    0.34
+   ],
+   "queue": [
+    0.06,
+    0.37,
+    0.88,
+    0.09
+   ],
+   "target": [
+    0.12,
+    0.07,
+    0.76,
+    0.24
+   ]
+  },
+  "hl": {
+   "text": "Bi tròn nảy tung thành chùm từ hộp đầy xuống conveyor",
+   "kind": "vis",
+   "label": "Bi nảy tung tóe",
+   "show": "yes",
+   "box": [
+    [
+     1,
+     0.28,
+     0.3,
+     0.4,
+     0.16
+    ],
+    [
+     4,
+     0.56,
+     0.27,
+     0.4,
+     0.18
+    ],
+    [
+     6,
+     0.05,
+     0.3,
+     0.9,
+     0.16
+    ]
+   ]
+  },
+  "breakdown": {
+   "control": {
+    "same": true,
+    "note": "Tap blocks of the pixel picture"
+   },
+   "mechanic": {
+    "same": true,
+    "note": "Blocks ride loop, drop into matching box"
+   },
+   "board": {
+    "same": true,
+    "note": "Pixel picture peeled from exposed edges"
+   },
+   "theme": {
+    "same": false,
+    "note": "Glossy balls, pop-it bricks on lavender"
+   },
+   "queue_target": {
+    "same": true,
+    "note": "Loop above picture, box columns on top"
+   }
+  },
+  "feature": [
+   "bouncy ball physics",
+   "x2 speed button",
+   "locked booster"
+  ],
+  "ref2_ok": "",
+  "ref2_note": "",
+  "warn": ""
+ }
+}
