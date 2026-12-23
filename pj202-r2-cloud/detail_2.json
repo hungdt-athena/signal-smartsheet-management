@@ -1,0 +1,638 @@
+{
+ "x09": {
+  "clip": 2,
+  "zones": {
+   "board": [
+    0.26,
+    0.13,
+    0.52,
+    0.65
+   ],
+   "queue": [
+    0.09,
+    0.44,
+    0.82,
+    0.41
+   ],
+   "target": [
+    0.26,
+    0.13,
+    0.52,
+    0.65
+   ]
+  },
+  "hl": {
+   "text": "Stickman nhảy lên chồng nhau thành tháp người cao chót vót",
+   "kind": "vis",
+   "label": "Tháp người cao vút",
+   "show": "yes",
+   "box": [
+    [
+     1,
+     0.55,
+     0.16,
+     0.16,
+     0.19
+    ],
+    [
+     4,
+     0.55,
+     0.13,
+     0.14,
+     0.32
+    ],
+    [
+     5,
+     0.54,
+     0.11,
+     0.17,
+     0.34
+    ]
+   ]
+  },
+  "breakdown": {
+   "control": {
+    "same": true,
+    "note": "Tap a stack"
+   },
+   "mechanic": {
+    "same": false,
+    "note": "Runners auto climb matching tower, four per color"
+   },
+   "board": {
+    "same": false,
+    "note": "Vertical human towers, not platform groups"
+   },
+   "theme": {
+    "same": true,
+    "note": "Colorful stickmen, green field instead of stairs"
+   },
+   "queue_target": {
+    "same": false,
+    "note": "Looping running track with capacity limit"
+   }
+  },
+  "feature": [
+   "hidden ? stickman",
+   "tunnel track",
+   "track capacity"
+  ],
+  "ref2_ok": "",
+  "ref2_note": "",
+  "warn": ""
+ },
+ "x10": {
+  "clip": 3,
+  "zones": {
+   "board": [
+    0.19,
+    0.4,
+    0.63,
+    0.15
+   ],
+   "queue": [
+    0.16,
+    0.64,
+    0.68,
+    0.19
+   ],
+   "target": [
+    0.18,
+    0.84,
+    0.64,
+    0.16
+   ]
+  },
+  "hl": {
+   "text": "Cube tan rã thành mưa cát màu đổ xuống phễu",
+   "kind": "vis",
+   "label": "Mưa cát đổ xuống",
+   "show": "yes",
+   "box": [
+    [
+     4,
+     0.27,
+     0.43,
+     0.24,
+     0.26
+    ],
+    [
+     5,
+     0.18,
+     0.43,
+     0.7,
+     0.28
+    ],
+    [
+     6,
+     0.03,
+     0.46,
+     0.9,
+     0.26
+    ]
+   ]
+  },
+  "breakdown": {
+   "control": {
+    "same": true,
+    "note": "Tap a block"
+   },
+   "mechanic": {
+    "same": true,
+    "note": "Block turns loose, loops into matching box"
+   },
+   "board": {
+    "same": false,
+    "note": "Cubes on slanted ledges, no block grid"
+   },
+   "theme": {
+    "same": false,
+    "note": "Colored sand instead of toy balls"
+   },
+   "queue_target": {
+    "same": true,
+    "note": "Funnel, loop, box columns below"
+   }
+  },
+  "feature": [
+   "sand physics",
+   "loop fill percentage",
+   "locked booster"
+  ],
+  "ref2_ok": "",
+  "ref2_note": "",
+  "warn": ""
+ },
+ "x11": {
+  "clip": 3,
+  "zones": {
+   "board": [
+    0.04,
+    0.31,
+    0.92,
+    0.37
+   ],
+   "queue": [
+    0.04,
+    0.84,
+    0.92,
+    0.08
+   ],
+   "target": [
+    0.04,
+    0.73,
+    0.92,
+    0.11
+   ]
+  },
+  "hl": {
+   "text": "Tray đủ ba tile thì viền vàng rực lên rồi nổ lấp lánh",
+   "kind": "vis",
+   "label": "Tray lóe vàng",
+   "show": "yes",
+   "box": [
+    [
+     1,
+     0.03,
+     0.73,
+     0.46,
+     0.11
+    ],
+    [
+     2,
+     0.04,
+     0.72,
+     0.42,
+     0.12
+    ]
+   ]
+  },
+  "breakdown": {
+   "control": {
+    "same": true,
+    "note": "Tap an uncovered tile"
+   },
+   "mechanic": {
+    "same": true,
+    "note": "Three fill a tray; identical tiles, not categories"
+   },
+   "board": {
+    "same": false,
+    "note": "Tumbled mahjong tiles, not neat layered stacks"
+   },
+   "theme": {
+    "same": false,
+    "note": "Green felt mahjong table with zodiac icons"
+   },
+   "queue_target": {
+    "same": true,
+    "note": "Two trays of three, slot row below"
+   }
+  },
+  "feature": [
+   "frozen item",
+   "physics tile pile",
+   "level timer"
+  ],
+  "ref2_ok": "",
+  "ref2_note": "",
+  "warn": ""
+ },
+ "x12": {
+  "clip": 3,
+  "zones": {
+   "board": [
+    0.3,
+    0.81,
+    0.4,
+    0.19
+   ],
+   "queue": [
+    0.01,
+    0.71,
+    0.97,
+    0.09
+   ],
+   "target": [
+    0.04,
+    0.26,
+    0.92,
+    0.42
+   ]
+  },
+  "hl": {
+   "text": "Block tự chạy lên tranh, lấp từng ô 3D nối đuôi nhau",
+   "kind": "vis",
+   "label": "Block lấp từng ô",
+   "show": "yes",
+   "box": [
+    [
+     0,
+     0.04,
+     0.48,
+     0.12,
+     0.14
+    ],
+    [
+     1,
+     0.04,
+     0.37,
+     0.14,
+     0.25
+    ],
+    [
+     2,
+     0.04,
+     0.32,
+     0.28,
+     0.3
+    ],
+    [
+     3,
+     0.04,
+     0.32,
+     0.36,
+     0.3
+    ]
+   ]
+  },
+  "breakdown": {
+   "control": {
+    "same": true,
+    "note": "Tap the front numbered block"
+   },
+   "mechanic": {
+    "same": true,
+    "note": "Block paints as many cells as its number"
+   },
+   "board": {
+    "same": true,
+    "note": "Columns of numbered blocks"
+   },
+   "theme": {
+    "same": false,
+    "note": "Glossy 3D blocks on grey pegboard"
+   },
+   "queue_target": {
+    "same": true,
+    "note": "Five slots, paint the picture above"
+   }
+  },
+  "feature": [
+   "outline cell guide",
+   "black blocks",
+   "restart button"
+  ],
+  "ref2_ok": "",
+  "ref2_note": "",
+  "warn": ""
+ },
+ "x13": {
+  "clip": 2,
+  "zones": {
+   "board": [
+    0.22,
+    0.47,
+    0.6,
+    0.22
+   ],
+   "queue": null,
+   "target": [
+    0.32,
+    0.79,
+    0.37,
+    0.14
+   ]
+  },
+  "hl": {
+   "text": "Trái cây voxel bị cắt, vụn khối trút vào miệng mèo",
+   "kind": "vis",
+   "label": "Vụn voxel tuôn rơi",
+   "show": "yes",
+   "box": [
+    [
+     0,
+     0.33,
+     0.65,
+     0.35,
+     0.22
+    ],
+    [
+     1,
+     0.3,
+     0.66,
+     0.39,
+     0.25
+    ],
+    [
+     2,
+     0.3,
+     0.74,
+     0.4,
+     0.19
+    ]
+   ]
+  },
+  "breakdown": {
+   "control": {
+    "same": false,
+    "note": "Swipe to cut, limited scissors"
+   },
+   "mechanic": {
+    "same": false,
+    "note": "Slice fruit so pieces fall into mouth"
+   },
+   "board": {
+    "same": false,
+    "note": "One voxel fruit resting on pegs"
+   },
+   "theme": {
+    "same": false,
+    "note": "Voxel fruit and hungry cat, dark blue"
+   },
+   "queue_target": {
+    "same": false,
+    "note": "No queue, cat mouth catches falling pieces"
+   }
+  },
+  "feature": [
+   "voxel slicing",
+   "peg physics",
+   "limited scissors"
+  ],
+  "ref2_ok": "",
+  "ref2_note": "",
+  "warn": ""
+ },
+ "x14": {
+  "clip": 2,
+  "zones": {
+   "board": [
+    0.28,
+    0.82,
+    0.45,
+    0.1
+   ],
+   "queue": null,
+   "target": [
+    0.07,
+    0.47,
+    0.19,
+    0.09
+   ]
+  },
+  "hl": {
+   "text": "Cả đàn stickman tí hon ùn ùn leo cầu thang tìm lối ra",
+   "kind": "vis",
+   "label": "Đàn stickman ùn ùn",
+   "show": "yes",
+   "box": [
+    [
+     0,
+     0.24,
+     0.27,
+     0.66,
+     0.42
+    ],
+    [
+     3,
+     0.08,
+     0.27,
+     0.84,
+     0.42
+    ],
+    [
+     6,
+     0.08,
+     0.29,
+     0.8,
+     0.41
+    ]
+   ]
+  },
+  "breakdown": {
+   "control": {
+    "same": false,
+    "note": "Drag stair pieces into place"
+   },
+   "mechanic": {
+    "same": false,
+    "note": "Build paths so walking stickmen reach exit"
+   },
+   "board": {
+    "same": false,
+    "note": "Side-view terrain with gaps and platforms"
+   },
+   "theme": {
+    "same": false,
+    "note": "Blue stickmen, green ledges, orange stairs"
+   },
+   "queue_target": {
+    "same": false,
+    "note": "No queue, crowd walks to EXIT"
+   }
+  },
+  "feature": [
+   "fall damage",
+   "limited energy bar",
+   "speed toggle"
+  ],
+  "ref2_ok": "",
+  "ref2_note": "",
+  "warn": ""
+ },
+ "x15": {
+  "clip": 3,
+  "zones": {
+   "board": [
+    0.22,
+    0.81,
+    0.55,
+    0.19
+   ],
+   "queue": [
+    0.04,
+    0.33,
+    0.92,
+    0.38
+   ],
+   "target": [
+    0.0,
+    0.13,
+    1.0,
+    0.12
+   ]
+  },
+  "hl": {
+   "text": "Sơn đổ xuống grid rồi vỡ thành dòng hàng trăm viên bi",
+   "kind": "vis",
+   "label": "Sơn hóa thành bi",
+   "show": "yes",
+   "box": [
+    [
+     0,
+     0.68,
+     0.38,
+     0.19,
+     0.28
+    ],
+    [
+     2,
+     0.68,
+     0.37,
+     0.27,
+     0.3
+    ],
+    [
+     3,
+     0.66,
+     0.49,
+     0.28,
+     0.18
+    ]
+   ]
+  },
+  "breakdown": {
+   "control": {
+    "same": true,
+    "note": "Tap a source to release balls"
+   },
+   "mechanic": {
+    "same": true,
+    "note": "Balls circle track, sucked into matching box"
+   },
+   "board": {
+    "same": false,
+    "note": "Paint bucket columns around an inner grid"
+   },
+   "theme": {
+    "same": false,
+    "note": "Paint factory, not tube and pipe pieces"
+   },
+   "queue_target": {
+    "same": true,
+    "note": "Track around board, boxes above"
+   }
+  },
+  "feature": [
+   "paint pouring",
+   "track capacity counter",
+   "remaining bucket counter"
+  ],
+  "ref2_ok": "",
+  "ref2_note": "",
+  "warn": ""
+ },
+ "x16": {
+  "clip": 3,
+  "zones": {
+   "board": [
+    0.07,
+    0.34,
+    0.86,
+    0.37
+   ],
+   "queue": null,
+   "target": null
+  },
+  "hl": {
+   "text": "Block lăn đè lên, ô kính vỡ vụn lộ nền trắng",
+   "kind": "vis",
+   "label": "Kính vỡ lộ trắng",
+   "show": "part",
+   "box": [
+    [
+     2,
+     0.43,
+     0.62,
+     0.37,
+     0.09
+    ],
+    [
+     6,
+     0.43,
+     0.59,
+     0.37,
+     0.12
+    ],
+    [
+     7,
+     0.43,
+     0.57,
+     0.37,
+     0.14
+    ]
+   ]
+  },
+  "breakdown": {
+   "control": {
+    "same": false,
+    "note": "Swipe to roll the block"
+   },
+   "mechanic": {
+    "same": false,
+    "note": "Flip block to clear every glass tile"
+   },
+   "board": {
+    "same": false,
+    "note": "Shaped floor of glass tiles"
+   },
+   "theme": {
+    "same": false,
+    "note": "Minimal glossy block on purple"
+   },
+   "queue_target": {
+    "same": false,
+    "note": "No queue, the floor itself is cleared"
+   }
+  },
+  "feature": [
+   "rolling block",
+   "glass tiles",
+   "level timer"
+  ],
+  "ref2_ok": "",
+  "ref2_note": "",
+  "warn": ""
+ }
+}
